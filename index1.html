@@ -1,0 +1,2516 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Криптограмма</title>
+<!-- Yandex Games SDK -->
+<script src="/sdk.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* ===================== THEME VARIABLES ===================== */
+:root {
+  --bg-primary: #0d1b2a;
+  --bg-secondary: #152238;
+  --bg-card: #1a2d4a;
+  --bg-card-sel: #1e3f6e;
+  --bg-card-hl: #1a3358;
+  --bg-key: #1e3a5f;
+  --bg-key-h: #2a4f7f;
+  --bg-key-green: #2e7d32;
+  --text-main: #e8e6e3;
+  --text-dim: #8a9bb5;
+  --text-num: #ffd54f;
+  --text-letter: #fff;
+  --brd-card: #2a4060;
+  --brd-sel: #42a5f5;
+  --c-green: #4caf50;
+  --c-red: #ef5350;
+  --c-blue: #42a5f5;
+  --bg-modal: #152238;
+  --bg-overlay: rgba(0,0,0,.7);
+  --bg-locked: rgba(76,175,80,.13);
+}
+[data-theme="light"] {
+  --bg-primary: #7b8a9e;
+  --bg-secondary: #6b7a8e;
+  --bg-card: #eef0f4;
+  --bg-card-sel: #ccdcf0;
+  --bg-card-hl: #d8e4f2;
+  --bg-key: #c8ceda;
+  --bg-key-h: #b5bcca;
+  --bg-key-green: #4caf50;
+  --text-main: #1a1a2e;
+  --text-dim: #3a4560;
+  --text-num: #c05800;
+  --text-letter: #1a1a2e;
+  --brd-card: #9aa5b5;
+  --brd-sel: #1976d2;
+  --c-green: #388e3c;
+  --c-red: #d32f2f;
+  --c-blue: #1976d2;
+  --bg-modal: #e8ebf0;
+  --bg-overlay: rgba(0,0,0,.45);
+  --bg-locked: rgba(56,142,60,.15);
+}
+[data-theme="amoled"] {
+  --bg-primary: #000000;
+  --bg-secondary: #000000;
+  --bg-card: #080808;
+  --bg-card-sel: #1a1a1a;
+  --bg-card-hl: #222222;
+  --bg-key: #101010;
+  --bg-key-h: #282828;
+  --bg-key-green: #1f7f24;
+  --text-main: #f2f2f2;
+  --text-dim: #b0b0b0;
+  --text-num: #ffffff;
+  --text-letter: #ffffff;
+  --brd-card: #2f2f2f;
+  --brd-sel: #4c8ff0;
+  --c-green: #4caf50;
+  --c-red: #ef5350;
+  --c-blue: #42a5f5;
+  --bg-modal: rgba(0,0,0,0.95);
+  --bg-overlay: rgba(0,0,0,0.88);
+  --bg-locked: rgba(79,195,247,0.12);
+}
+[data-theme="amoled"] .char-number {
+  background: var(--bg-card);
+  color: var(--text-letter);
+  border-color: var(--brd-card);
+}
+
+/* ===================== BASE ===================== */
+*{margin:0;padding:0;box-sizing:border-box}
+html{overscroll-behavior:none;overscroll-behavior-y:none}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg-primary);color:var(--text-main);height:100vh;height:100dvh;display:flex;flex-direction:column;transition:background .3s,color .3s;overflow:hidden;overscroll-behavior:none;overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+/* ===================== HEADER ===================== */
+.header{background:var(--bg-secondary);padding:clamp(3px,1vw,6px) clamp(4px,1.5vw,10px);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:clamp(2px,0.8vw,4px);box-shadow:0 2px 10px rgba(0,0,0,.35);position:sticky;top:0;z-index:100}
+.hstat,.header button{font-family:'Courier New',monospace;font-size:clamp(8px,2.5vw,13px);font-weight:700;white-space:nowrap;padding:clamp(2px,0.7vw,4px) clamp(4px,1.4vw,8px);background:var(--bg-card);border:2px solid var(--brd-card);border-radius:4px;color:var(--text-letter);transition:all .15s}
+.header button{cursor:pointer}
+.header button:hover{border-color:var(--c-blue);background:var(--bg-card-hl)}
+.header button:active{transform:scale(.93)}
+.header button:disabled{opacity:.35;cursor:not-allowed}
+/* ===================== GAME INFO ===================== */
+#progress-bar{max-width:400px;margin:4px auto;height:6px;background:var(--bg-card);border-radius:3px;overflow:hidden;flex-shrink:0}
+#progress-fill{height:100%;background:linear-gradient(90deg,var(--c-blue),var(--c-green));border-radius:3px;transition:width .3s;width:0%}
+.cat-badge{display:inline-block;padding:2px 10px;border-radius:10px;background:var(--bg-key);margin-left:4px}
+#category-line{display:flex;justify-content:center;flex-wrap:nowrap;align-items:center;gap:4px 6px;padding:4px 12px;max-width:920px;margin:0 auto 4px;perspective:400px;overflow:hidden;flex-shrink:0}
+.category-char-card{display:flex;flex-direction:column;align-items:center;width:26px;user-select:none}
+.category-char-cell{width:22px;height:26px;border:2px solid var(--brd-card);border-radius:4px;background:var(--bg-card);display:flex;align-items:center;justify-content:center;font-family:'Courier New',monospace;font-size:.8em;font-weight:700;color:var(--text-letter);text-transform:uppercase}
+/* ===================== HINT AREA ===================== */
+#hint-container{display:none}
+.category-char-cell.cat-placeholder{color:var(--text-dim);border-style:dashed;font-size:.6em;letter-spacing:.02em}
+.hint-bulb{width:28px;height:28px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:1.2em;cursor:pointer;border-radius:50%;transition:transform .1s;user-select:none;-webkit-user-select:none}
+.hint-bulb:active{transform:scale(.88)}
+.hint-bulb.glow{animation:hint-pulse 2.4s ease-in-out infinite}
+.hint-bulb.alert{animation:hint-alert .22s ease-in-out 6}
+@keyframes hint-pulse{0%,100%{filter:brightness(.65) drop-shadow(0 0 0px transparent)}50%{filter:brightness(1.35) drop-shadow(0 0 6px rgba(255,213,79,.7))}}
+@keyframes hint-alert{0%,100%{filter:brightness(.8)}50%{filter:brightness(2) drop-shadow(0 0 8px rgba(255,213,79,1))}}
+/* ===================== GAME BOARD ===================== */
+#game-area{flex:1;display:flex;flex-direction:column;overflow:hidden;min-height:0}
+#game-board{display:flex;flex-wrap:wrap;justify-content:center;align-content:start;gap:4px 14px;padding:14px 12px;max-width:920px;margin:0 auto;width:100%;flex:1;overflow:hidden;min-height:0}
+.word{display:inline-flex;gap:2px;margin-bottom:6px;flex-wrap:nowrap}
+.char-card{display:flex;flex-direction:column;align-items:center;width:36px;cursor:pointer;transition:all .15s;user-select:none;perspective:600px}
+.char-number{font-size:.95em;color:var(--text-letter);font-family:'Courier New',monospace;font-weight:700;height:34px;line-height:34px;text-align:center;display:flex;align-items:center;justify-content:center;width:32px;margin-bottom:0;border:2px solid var(--brd-card);border-radius:4px;background:#d6dcdc;color:#2e3b45;transition:transform 0.5s, opacity 0.5s;transform-origin:center bottom}
+[data-theme="dark"] .char-number{background:var(--bg-card);color:var(--text-letter);border-color:var(--brd-card)}
+.char-number.flip-number{animation:flip-number 0.6s ease forwards;}
+@keyframes flip-number{0%{transform:rotateX(0deg);opacity:1}50%{transform:rotateX(-90deg);opacity:0.4}100%{transform:rotateX(-180deg);opacity:0}}
+
+.char-cell.flip-letter{animation:flip-letter 0.8s ease-in-out forwards;transform-origin:top;z-index:10;position:relative}
+@keyframes flip-letter{0%{transform:rotateX(0deg)}100%{transform:rotateX(360deg)}}
+
+.char-cell{width:32px;height:34px;border:2px solid var(--brd-card);border-radius:4px;background:var(--bg-card);display:flex;align-items:center;justify-content:center;font-family:'Courier New',monospace;font-size:0.95em;font-weight:700;color:var(--text-letter);transition:all .15s;text-transform:uppercase}
+.char-card.selected .char-cell{border-color:var(--c-green);background:rgba(76,175,80,.18);box-shadow:0 0 10px rgba(76,175,80,.4)}
+.char-card.selected .char-number{border-color:var(--c-green)}
+.char-card.highlighted .char-number{border-color:var(--c-blue);background:var(--bg-card-hl)}
+.char-card.locked .char-cell{background:var(--bg-card);border-color:var(--brd-card);color:var(--text-letter)}
+.char-card.flash-ok .char-cell{background:rgba(76,175,80,.35);border-color:var(--c-green)}
+.char-card.flash-err .char-cell{background:rgba(239,83,80,.3);border-color:var(--c-red);animation:shake .4s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+.char-card.locked{cursor:default}
+.char-punct{display:flex;align-items:flex-end;justify-content:center;width:16px;height:50px;font-size:1.1em;color:var(--text-dim);padding-bottom:4px;font-family:'Courier New',monospace}
+.char-space{width:18px;height:50px}
+/* ===================== KEYBOARD ===================== */
+#keyboard{max-width:560px;margin:0 auto;padding:6px 6px 8px;background:var(--bg-primary);border-top:1px solid var(--brd-card);flex-shrink:0;width:100%}
+.kb-row{display:flex;justify-content:center;gap:3px;margin-bottom:3px}
+.kb-key{width:36px;height:40px;border:none;border-radius:6px;background:var(--bg-key);color:var(--text-main);font-size:.95em;font-weight:700;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;font-family:'Courier New',monospace;user-select:none}
+.kb-key:hover{background:var(--bg-key-h)}
+.kb-key:active{transform:scale(.93)}
+.kb-key.green{background:var(--bg-key-green);color:#fff}
+.kb-key.blocked{opacity:.3;cursor:not-allowed;pointer-events:none}
+.kb-key.bksp{width:56px;font-size:1.15em;font-family:sans-serif}
+/* ===================== FREQ PANEL ===================== */
+#freq-panel{display:none}
+.freq-toggle{background:none;border:1px solid var(--brd-card);color:var(--text-dim);padding:6px 14px;border-radius:8px;cursor:pointer;font-size:.8em;width:100%;text-align:center;transition:all .2s}
+.freq-toggle:hover{background:var(--bg-secondary)}
+.freq-content{display:none;margin-top:8px}
+.freq-content.show{display:block}
+.freq-section{margin-bottom:10px}
+.freq-section h3{font-size:.78em;color:var(--text-dim);margin:6px 0 3px}
+.fbar-row{display:flex;align-items:center;gap:3px;margin:1px 0;font-size:.7em}
+.fbar-lbl{width:22px;text-align:center;font-family:'Courier New',monospace;font-weight:700;color:var(--text-num)}
+.fbar-bg{flex:1;height:13px;background:var(--bg-card);border-radius:2px;overflow:hidden;position:relative}
+.fbar-fill{height:100%;border-radius:2px;transition:width .3s;min-width:1px}
+.fbar-fill.cipher{background:var(--c-blue)}
+.fbar-fill.ref{background:#ff9800}
+.fbar-val{width:44px;text-align:right;font-family:'Courier New',monospace;color:var(--text-dim);font-size:.9em}
+.fbar-row[title]{cursor:help}
+/* ===================== MODAL ===================== */
+.modal-overlay{position:fixed;inset:0;background:var(--bg-overlay);display:flex;align-items:center;justify-content:center;z-index:1000;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s;padding:16px}
+.modal-overlay.show{opacity:1;visibility:visible}
+.modal{font-family:'Fira Code','Courier New',monospace;background:var(--bg-modal);border-radius:20px;padding:28px 24px 24px;max-width:min(400px,92vw);width:100%;text-align:center;transform:scale(.9) translateY(12px);transition:transform .32s cubic-bezier(.34,1.4,.64,1);box-shadow:0 24px 64px rgba(0,0,0,.6),0 4px 20px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.06);border:1px solid var(--brd-card);display:flex;flex-direction:column;align-items:center;max-height:90vh;max-height:90dvh;overflow-y:auto;overflow-x:hidden}
+.modal-overlay.show .modal{transform:scale(1) translateY(0)}
+/* ---- modal title ---- */
+.modal-title{font-weight:700;font-size:clamp(1.15em,5vw,1.6em);letter-spacing:.05em;margin:0 0 8px;width:100%}
+.modal-title.accent{color:var(--c-blue)}
+.modal-title.green{color:var(--c-green)}
+.modal-title.red{color:var(--c-red)}
+.modal-title.gold{color:#ffd54f}
+/* ---- modal quote ---- */
+.modal-quote{font-size:clamp(.84em,3.5vw,1.02em);font-weight:600;color:var(--text-main);line-height:1.55;margin:8px 0 2px;padding:10px 14px;background:var(--bg-card);border-left:3px solid var(--c-blue);border-radius:0 8px 8px 0;text-align:left;width:100%;box-sizing:border-box}
+.modal-author{font-size:clamp(.7em,3vw,.82em);color:var(--text-dim);text-align:right;width:100%;margin:0 0 4px;padding:0 6px;font-style:italic}
+/* ---- modal body ---- */
+.modal-body{font-size:clamp(.76em,3.2vw,.9em);color:var(--text-main);line-height:1.6;margin:3px 0;width:100%;white-space:pre-line}
+.modal-body.dim{color:var(--text-dim)}
+.modal-body.accent{color:var(--c-blue);font-weight:700}
+.modal-body.gold{color:#ffd54f;font-weight:700}
+/* ---- modal stat / badge ---- */
+.modal-stat{display:flex;justify-content:center;gap:20px;margin:8px 0;font-size:clamp(.82em,3.5vw,.96em);font-weight:700;background:var(--bg-card);border:1px solid var(--brd-card);border-radius:10px;padding:9px 16px;width:100%;box-sizing:border-box}
+.modal-badge{display:inline-block;padding:5px 16px;background:rgba(255,213,79,.12);border:1px solid rgba(255,213,79,.35);border-radius:20px;font-size:clamp(.72em,3vw,.84em);font-weight:700;color:#ffd54f;margin:6px 0}
+/* ---- modal separator ---- */
+.modal-sep{width:50%;height:1px;background:var(--brd-card);margin:10px auto;opacity:.5}
+/* ---- modal actions ---- */
+.modal-actions{display:flex;flex-direction:column;gap:8px;margin-top:16px;width:100%}
+.modal-btn{width:100%;padding:11px 20px;border-radius:10px;border:2px solid var(--brd-card);background:var(--bg-card);color:var(--text-letter);font-family:'Fira Code','Courier New',monospace;font-size:clamp(.78em,3.2vw,.9em);font-weight:700;cursor:pointer;transition:background .15s,border-color .15s,transform .1s;letter-spacing:.04em;text-align:center;user-select:none;-webkit-user-select:none}
+.modal-btn:hover{background:var(--bg-card-hl);border-color:var(--c-blue)}
+.modal-btn:active{transform:scale(.95)}
+.modal-btn.primary{background:var(--c-blue);border-color:var(--c-blue);color:#fff;box-shadow:0 4px 14px rgba(66,165,245,.28)}
+.modal-btn.primary:hover{opacity:.88}
+/* ===================== THEME BUTTON ===================== */
+#theme-btn{letter-spacing:.3px;text-align:center}
+/* ===================== DIFFICULTY SELECTION ===================== */
+.diff-options{display:flex;flex-direction:column;gap:10px;align-items:stretch;margin-top:8px;width:100%}
+.diff-btn{width:100%;padding:12px 20px;border-radius:10px;border:2px solid var(--brd-card);background:var(--bg-card);color:var(--text-letter);font-family:'Fira Code','Courier New',monospace;font-size:.9em;font-weight:700;cursor:pointer;transition:all .15s;letter-spacing:.04em;display:flex;flex-direction:column;align-items:center;gap:3px}
+.diff-btn small{font-size:.78em;font-weight:400;color:var(--text-dim);display:block;font-family:'Fira Code','Courier New',monospace}
+.diff-btn:hover{background:var(--bg-card-hl);border-color:var(--c-blue)}
+.diff-btn.selected{background:var(--bg-card-sel);border-color:var(--brd-sel)}
+.diff-btn:active{transform:scale(.96)}
+/* ===================== TUTORIAL ===================== */
+.tut-overlay{position:fixed;inset:0;z-index:5000;display:none;pointer-events:auto}
+.tut-overlay.interactive{pointer-events:none}
+.tut-overlay.interactive .tut-tip{pointer-events:auto}
+.tut-overlay.no-spot{background:rgba(0,0,0,.78)}
+.tut-spot{position:fixed;z-index:5001;border-radius:10px;box-shadow:0 0 0 4000px rgba(0,0,0,.78);transition:all .4s ease;pointer-events:none}
+.tut-spot.pulse{animation:tut-pulse 1.5s ease-in-out infinite}
+@keyframes tut-pulse{0%,100%{box-shadow:0 0 0 4000px rgba(0,0,0,.78)}50%{box-shadow:0 0 0 4000px rgba(0,0,0,.72),0 0 20px 5px rgba(66,165,245,.35)}}
+.tut-tip{position:fixed;z-index:5002;background:var(--bg-modal);border:2px solid var(--c-blue);border-radius:14px;padding:18px 20px;max-width:340px;width:88vw;text-align:center;box-shadow:0 8px 32px rgba(0,0,0,.5);font-family:'Fira Code','Courier New',monospace;transition:top .25s ease,bottom .25s ease,left .25s ease}
+.tut-tip h3{font-size:1.05em;color:var(--c-blue);margin-bottom:8px}
+.tut-tip p{font-size:.82em;color:var(--text-main);line-height:1.55;margin-bottom:14px;white-space:pre-line}
+.tut-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.tut-btn{padding:8px 14px;border:2px solid var(--brd-card);border-radius:8px;background:var(--bg-key);color:var(--text-main);font-family:'Fira Code','Courier New',monospace;font-weight:700;font-size:.78em;cursor:pointer;transition:all .15s;white-space:nowrap}
+.tut-btn:hover{background:var(--bg-key-h)}
+.tut-btn:active{transform:scale(.95)}
+.tut-btn.primary{background:var(--c-blue);border-color:var(--c-blue);color:#fff}
+.tut-btn.primary:hover{opacity:.85}
+.tut-dots{display:flex;gap:6px;justify-content:center;margin-top:12px}
+.tut-dot{width:8px;height:8px;border-radius:50%;background:var(--brd-card);transition:all .3s}
+.tut-dot.active{background:var(--c-blue);transform:scale(1.4)}
+.tut-dot.done{background:var(--c-green)}
+.kb-key.tut-glow{animation:tut-key-glow 1s ease-in-out infinite;box-shadow:0 0 12px rgba(66,165,245,.7);border:2px solid var(--c-blue);position:relative;z-index:5003}
+@keyframes tut-key-glow{0%,100%{box-shadow:0 0 8px rgba(66,165,245,.5)}50%{box-shadow:0 0 22px rgba(66,165,245,1)}}
+/* ===================== PAUSE BUTTON ===================== */
+.pause-group{display:inline-flex;gap:1px;cursor:pointer;user-select:none;transition:transform .1s;align-items:center}
+.pause-group:active{transform:scale(.93)}
+.pause-group:hover .pause-cell{border-color:var(--c-blue);background:var(--bg-card-hl)}
+.pause-cell{width:auto;padding:clamp(2px,0.7vw,4px) clamp(4px,1.4vw,8px);border:2px solid var(--brd-card);border-radius:4px;background:var(--bg-card);display:flex;align-items:center;justify-content:center;font-family:'Fira Code','Courier New',monospace;font-size:clamp(8px,2.5vw,13px);font-weight:700;color:var(--text-letter);transition:all .15s;white-space:nowrap}
+/* ===================== TUTORIAL FINGER ===================== */
+.tut-finger{position:fixed;z-index:5010;pointer-events:none;font-size:36px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5));transition:left .4s ease, top .4s ease;animation:tut-finger-bounce 1s ease-in-out infinite}
+@keyframes tut-finger-bounce{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-12px)}}
+.tut-finger.hidden{display:none}
+/* ===================== CONFETTI ===================== */
+#confetti-canvas{position:fixed;inset:0;z-index:999;pointer-events:none}
+/* ===================== ANIMATIONS ===================== */
+@keyframes fadeIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+.word{animation:fadeIn .3s ease both}
+/* ===================== RESPONSIVE ===================== */
+@media(max-width:600px){
+  .kb-key{width:30px;height:38px;font-size:.9em}
+  .kb-key.bksp{width:48px}
+  #keyboard{padding:2px 3px 4px}
+  .kb-row{gap:2px;margin-bottom:2px}
+}
+@media(max-width:420px){
+  .hstat,.header button{font-size:clamp(7px,3.2vw,11px);padding:2px clamp(3px,1.5vw,6px)}
+  .header{gap:2px;padding:3px 4px}
+}
+@media(max-width:340px){
+  .hstat,.header button{font-size:clamp(6px,2.8vw,9px);padding:1px 3px;border-width:1px}
+  .header{gap:1px;padding:2px 3px}
+}
+@media(max-width:380px){
+  .kb-key{width:26px;height:34px;font-size:.8em}
+  .kb-key.bksp{width:42px}
+}
+/* ===================== PORTRAIT KEYBOARD ===================== */
+@media(orientation:portrait){
+  #keyboard{max-width:100% !important;padding:6px 4px 8px}
+  .kb-row{gap:3px;margin-bottom:3px}
+  .kb-key{flex:1 !important;min-width:0 !important;width:auto !important;height:46px;font-size:1.05em}
+  .kb-key.bksp{flex:1.5 !important;width:auto !important;font-size:1em}
+}
+/* ===================== MODAL RESPONSIVE ===================== */
+@media(orientation:portrait){
+  .modal{padding:24px 18px 20px;max-height:92vh;max-height:92dvh}
+}
+@media(max-height:600px){
+  .modal{padding:16px 16px 14px;max-height:94vh;max-height:94dvh}
+  .modal-title{font-size:clamp(1em,4.5vw,1.3em)}
+  .modal-btn,.diff-btn{padding:9px 16px}
+}
+/* ===================== PAUSE RESPONSIVE ===================== */
+/* ===================== LANDSCAPE COMPACT ===================== */
+@media(orientation:landscape) and (max-height:520px){
+  .header{padding:3px 8px;gap:3px;flex-wrap:nowrap}
+  .hstat,.header button{font-size:.68em;padding:2px 4px}
+  #progress-bar{height:4px;margin:2px auto}
+  #category-line{padding:2px 6px;gap:2px 4px;margin-bottom:2px}
+  .category-char-card{width:18px}
+  .category-char-cell{width:16px;height:18px;font-size:.65em}
+  .hint-bulb{width:22px;height:22px;font-size:.9em}
+  #keyboard{padding:2px 4px 4px}
+  .kb-row{margin-bottom:2px;gap:2px}
+  .kb-key{height:32px;font-size:.85em}
+  .kb-key.bksp{height:32px}
+  .pause-cell{font-size:.68em;padding:2px 4px}
+}
+@media(orientation:landscape) and (max-height:420px){
+  #category-line{display:none}
+  .kb-key{height:30px;font-size:.82em}
+  .kb-key.bksp{height:30px}
+}
+@media(orientation:landscape) and (max-height:380px){
+  .hint-bulb{width:22px;height:22px;font-size:.9em}
+  .kb-key{height:28px;font-size:.78em}
+  .kb-key.bksp{height:28px}
+  #keyboard{padding:1px 3px 3px}
+  .kb-row{margin-bottom:1px}
+}
+/* ===================== FONT OVERRIDE ===================== */
+body,.hstat,.header button,.category-char-cell,.char-number,.char-cell,.kb-key,.char-punct,.fbar-lbl,.fbar-val,.freq-toggle,.pause-cell{font-family:'Fira Code','Courier New',monospace}
+</style>
+<script>
+document.addEventListener('touchmove', function(e) {
+  if (e.touches.length > 1) return;
+  var el = e.target;
+  while (el && el !== document.body) {
+    if ((el.scrollHeight > el.clientHeight) &&
+        (getComputedStyle(el).overflowY === 'auto' || getComputedStyle(el).overflowY === 'scroll')) return;
+    el = el.parentElement;
+  }
+  e.preventDefault();
+}, { passive: false });
+</script>
+</head>
+<body>
+<header class="header">
+  <div class="hstat">⏱ <span id="timer">00:00</span></div>
+  <div class="hstat">⭐ <span id="score">1000</span></div>
+  <div class="hstat" title="Рекорд">🏆 <span id="highscore">0</span></div>
+  <div class="hstat" id="diff-display">Средне</div>
+  <div class="hstat" id="errors-display"></div>
+  <div class="hstat" id="solved-display"></div>
+  <div id="pause-btn" class="pause-group" aria-label="Пауза"><div class="pause-cell">ПАУЗА</div></div>
+  <button id="theme-btn" aria-label="Тема">ТЕМА</button>
+  <button id="sound-btn" aria-label="Звук">🔊</button>
+</header>
+<div id="progress-bar"><div id="progress-fill"></div></div>
+<div id="category-line"></div>
+<div id="game-area">
+  <div id="game-board"></div>
+  <div id="hint-container"></div>
+</div>
+<div id="keyboard"></div>
+<div id="freq-panel"></div>
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal" id="modal"></div>
+</div>
+<div class="modal-overlay" id="diff-overlay">
+  <div class="modal" id="diff-modal">
+    <h2 class="modal-title accent">🎮 СЛОЖНОСТЬ</h2>
+    <div class="diff-options" id="diff-options"></div>
+  </div>
+</div>
+<div class="modal-overlay" id="confirm-overlay">
+  <div class="modal" id="confirm-modal"></div>
+</div>
+<div class="tut-overlay" id="tut-overlay">
+  <div class="tut-spot" id="tut-spot"></div>
+  <div class="tut-tip" id="tut-tip">
+    <h3 id="tut-title"></h3>
+    <p id="tut-text"></p>
+    <div class="tut-btns">
+      <button class="tut-btn" id="tut-skip">ПРОПУСТИТЬ ВСЁ</button>
+      <button class="tut-btn primary" id="tut-next">ДАЛЕЕ ▶</button>
+    </div>
+    <div class="tut-dots" id="tut-dots"></div>
+  </div>
+</div>
+<div class="tut-finger hidden" id="tut-finger">👆</div>
+<canvas id="confetti-canvas"></canvas>
+<script>
+'use strict';
+/* =====================================================================
+   YANDEX GAMES SDK
+   ===================================================================== */
+let ysdk = null;
+
+async function initYandexSDK() {
+  try {
+    ysdk = await YaGames.init();
+    const lang = ysdk.environment.i18n.lang || 'ru';
+    document.documentElement.setAttribute('lang', lang);
+    console.log('Yandex Games SDK initialized, lang:', lang);
+  } catch(e) {
+    console.warn('Yandex Games SDK not available:', e);
+    ysdk = null;
+  }
+}
+
+function ysdk_ready() {
+  try { ysdk?.features?.LoadingAPI?.ready(); } catch(e) {}
+}
+
+function ysdk_gameplayStart() {
+  try { ysdk?.features?.GameplayAPI?.start(); } catch(e) {}
+}
+
+function ysdk_gameplayStop() {
+  try { ysdk?.features?.GameplayAPI?.stop(); } catch(e) {}
+}
+
+function ysdk_showInterstitial(onClose) {
+  if (!ysdk) { if (onClose) onClose(); return; }
+  ysdk_gameplayStop();
+  Sound.suspend();
+  ysdk.adv.showFullscreenAdv({
+    callbacks: {
+      onOpen: function() {},
+      onClose: function(wasShown) {
+        Sound.resumeCtx();
+        ysdk_gameplayStart();
+        if (onClose) onClose();
+      },
+      onError: function(error) {
+        console.warn('Ad error:', error);
+        Sound.resumeCtx();
+        ysdk_gameplayStart();
+        if (onClose) onClose();
+      }
+    }
+  });
+}
+
+/* =====================================================================
+   CONSTANTS
+   ===================================================================== */
+const ALPHA = 'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ';
+const KB_ROWS = [
+  ['Й','Ц','У','К','Е','Н','Г','Ш','Щ','З','Х','Ъ'],
+  ['Ф','Ы','В','А','П','Р','О','Л','Д','Ж','Э'],
+  ['Я','Ч','С','М','И','Т','Ь','Б','Ю','Ё']
+];
+/* Standard Russian letter frequencies (%) */
+const RU_FREQ = {О:10.97,Е:8.45,А:8.01,И:7.35,Н:6.70,Т:6.26,С:5.47,Р:4.73,В:4.54,Л:4.40,К:3.49,М:3.21,Д:2.98,П:2.81,У:2.62,Я:2.01,Ы:1.90,Ь:1.74,Г:1.70,З:1.65,Б:1.59,Ч:1.44,Й:1.21,Х:0.97,Ж:0.94,Ш:0.73,Ю:0.64,Ц:0.48,Щ:0.36,Э:0.32,Ф:0.26,Ъ:0.04,Ё:0.04};
+/* =====================================================================
+   HINTS CONFIG
+   ===================================================================== */
+const DIFFICULTY_HINTS = { easy: 6, medium: 4, hard: 2 };
+
+/* =====================================================================
+   PHRASES DATABASE
+   ===================================================================== */
+const PHRASES = [
+  /* Пословицы */
+  {text:"Без труда не выловишь и рыбку из пруда",author:"Народная мудрость",cat:"Пословицы"},
+  {text:"Тише едешь дальше будешь",author:"Народная мудрость",cat:"Пословицы"},
+  {text:"Век живи век учись",author:"Народная мудрость",cat:"Пословицы"},
+  {text:"Не всё то золото что блестит",author:"Народная мудрость",cat:"Пословицы"},
+  {text:"Семь раз отмерь один раз отрежь",author:"Народная мудрость",cat:"Пословицы"},
+  {text:"Утро вечера мудренее",author:"Народная мудрость",cat:"Пословицы"},
+  {text:"Повторение мать учения",author:"Народная мудрость",cat:"Пословицы"},
+  {text:"Лучше поздно чем никогда",author:"Народная мудрость",cat:"Пословицы"},
+  {text:"Друг познаётся в беде",author:"Народная мудрость",cat:"Пословицы"},
+  {text:"Слово не воробей вылетит не поймаешь",author:"Народная мудрость",cat:"Пословицы"},
+  {text:"Делу время потехе час",author:"Народная мудрость",cat:"Пословицы"},
+  {text:"Волков бояться в лес не ходить",author:"Народная мудрость",cat:"Пословицы"},
+  {text:"Терпение и труд всё перетрут",author:"Народная мудрость",cat:"Пословицы"},
+  {text:"Не имей сто рублей а имей сто друзей",author:"Народная мудрость",cat:"Пословицы"},
+  {text:"Что посеешь то и пожнёшь",author:"Народная мудрость",cat:"Пословицы"},
+  {text:"Глаза боятся а руки делают",author:"Народная мудрость",cat:"Пословицы"},
+  {text:"На вкус и цвет товарищей нет",author:"Народная мудрость",cat:"Пословицы"},
+  {text:"Любишь кататься люби и саночки возить",author:"Народная мудрость",cat:"Пословицы"},
+  /* Цитаты */
+  {text:"Краткость сестра таланта",author:"А. П. Чехов",cat:"Цитаты"},
+  {text:"Красота спасёт мир",author:"Ф. М. Достоевский",cat:"Цитаты"},
+  {text:"Я знаю что ничего не знаю",author:"Сократ",cat:"Цитаты"},
+  {text:"Быть или не быть вот в чём вопрос",author:"У. Шекспир",cat:"Цитаты"},
+  {text:"Не ошибается тот кто ничего не делает",author:"Т. Рузвельт",cat:"Цитаты"},
+  {text:"Знание это сила",author:"Ф. Бэкон",cat:"Цитаты"},
+  {text:"Я мыслю следовательно существую",author:"Р. Декарт",cat:"Цитаты"},
+  {text:"Человек это звучит гордо",author:"М. Горький",cat:"Цитаты"},
+  {text:"Нет ничего невозможного для того кто пытается",author:"Александр Македонский",cat:"Цитаты"},
+  {text:"Кто с мечом к нам войдёт от меча и погибнет",author:"А. Невский",cat:"Цитаты"},
+  {text:"Лучший способ предсказать будущее это создать его",author:"П. Друкер",cat:"Цитаты"},
+  {text:"Жизнь коротка искусство вечно",author:"Гиппократ",cat:"Цитаты"},
+  {text:"Будь собой все остальные роли уже заняты",author:"О. Уайльд",cat:"Цитаты"},
+  {text:"Свобода ничто без мужества",author:"Перикл",cat:"Цитаты"},
+  /* Литература */
+  {text:"Все счастливые семьи похожи друг на друга",author:"Л. Н. Толстой",cat:"Литература"},
+  {text:"А судьи кто",author:"А. С. Грибоедов",cat:"Литература"},
+  {text:"Мы все учились понемногу чему нибудь и как нибудь",author:"А. С. Пушкин",cat:"Литература"},
+  {text:"Рукописи не горят",author:"М. А. Булгаков",cat:"Литература"},
+  {text:"Служить бы рад прислуживаться тошно",author:"А. С. Грибоедов",cat:"Литература"},
+  {text:"Умом Россию не понять",author:"Ф. И. Тютчев",cat:"Литература"},
+  {text:"Счастливые часов не наблюдают",author:"А. С. Грибоедов",cat:"Литература"},
+  {text:"И дым отечества нам сладок и приятен",author:"А. С. Грибоедов",cat:"Литература"},
+  {text:"Любви все возрасты покорны",author:"А. С. Пушкин",cat:"Литература"},
+  {text:"Есть ещё порох в пороховницах",author:"Н. В. Гоголь",cat:"Литература"},
+  {text:"Каждая несчастливая семья несчастлива по своему",author:"Л. Н. Толстой",cat:"Литература"},
+  {text:"Преступление и наказание",author:"Ф. М. Достоевский",cat:"Литература"},
+  {text:"Мёртвые души бессмертное произведение",author:"Н. В. Гоголь",cat:"Литература"},
+  /* Наука */
+  {text:"Математика царица всех наук",author:"К. Ф. Гаусс",cat:"Наука"},
+  {text:"Воображение важнее знания",author:"А. Эйнштейн",cat:"Наука"},
+  {text:"Всё гениальное просто",author:"Народная мудрость",cat:"Наука"},
+  {text:"Ничто не вечно кроме перемен",author:"Гераклит",cat:"Наука"},
+  {text:"Природа не терпит пустоты",author:"Аристотель",cat:"Наука"},
+  {text:"Платон мне друг но истина дороже",author:"Аристотель",cat:"Наука"},
+  {text:"Дайте мне точку опоры и я переверну землю",author:"Архимед",cat:"Наука"},
+  /* Философия */
+  {text:"Познай самого себя",author:"Сократ",cat:"Философия"},
+  {text:"Нельзя дважды войти в одну и ту же реку",author:"Гераклит",cat:"Философия"},
+  {text:"Счастье зависит от нас самих",author:"Аристотель",cat:"Философия"},
+  {text:"Жизнь без испытания не есть жизнь",author:"Сократ",cat:"Философия"},
+  {text:"Сомневаться во всём или верить всему одинаково удобно",author:"А. Пуанкаре",cat:"Философия"},
+  {text:"Свобода есть осознанная необходимость",author:"Б. Спиноза",cat:"Философия"},
+  {text:"Человек мера всех вещей",author:"Протагор",cat:"Философия"},
+  /* Кино */
+  {text:"Я сделаю ему предложение от которого он не сможет отказаться",author:"Крёстный отец",cat:"Кино"},
+  {text:"Жизнь как коробка шоколадных конфет никогда не знаешь что попадётся",author:"Форрест Гамп",cat:"Кино"},
+  {text:"Да пребудет с тобой сила",author:"Звёздные войны",cat:"Кино"},
+  {text:"Дорогу осилит идущий",author:"Народная мудрость",cat:"Кино"},
+  {text:"Хьюстон у нас проблема",author:"Аполлон тринадцать",cat:"Кино"},
+  /* История */
+  {text:"Пришёл увидел победил",author:"Юлий Цезарь",cat:"История"},
+  {text:"Государство это я",author:"Людовик XIV",cat:"История"},
+  {text:"Жребий брошен",author:"Юлий Цезарь",cat:"История"},
+  {text:"Деньги не пахнут",author:"Веспасиан",cat:"История"},
+  {text:"Хлеба и зрелищ",author:"Ювенал",cat:"История"},
+  {text:"Тяжело в учении легко в бою",author:"А. В. Суворов",cat:"История"},
+  {text:"Промедление смерти подобно",author:"Пётр I",cat:"История"},
+];
+/* =====================================================================
+   SOUND MANAGER (Web Audio API)
+   ===================================================================== */
+const Sound = {
+  ctx: null, enabled: true,
+  init() {
+    try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {}
+  },
+  resume() { if(this.ctx && this.ctx.state === 'suspended') this.ctx.resume(); },
+  play(type) {
+    if(!this.enabled || !this.ctx) return;
+    this.resume();
+    const c = this.ctx, now = c.currentTime;
+    const osc = c.createOscillator(), gain = c.createGain();
+    osc.connect(gain); gain.connect(c.destination);
+    gain.gain.value = 0.08;
+    if(type === 'click') {
+      osc.frequency.value = 4200; osc.type = 'square';
+      gain.gain.setValueAtTime(0.05, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+      osc.start(now); osc.stop(now + 0.04);
+      const o2 = c.createOscillator(), g2 = c.createGain();
+      o2.connect(g2); g2.connect(c.destination);
+      o2.frequency.value = 1400; o2.type = 'sine';
+      g2.gain.setValueAtTime(0.03, now + 0.005);
+      g2.gain.exponentialRampToValueAtTime(0.001, now + 0.03);
+      o2.start(now + 0.003); o2.stop(now + 0.035);
+    } else if(type === 'error') {
+      osc.frequency.value = 200; osc.type = 'square';
+      gain.gain.setValueAtTime(0.05, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+      osc.start(now); osc.stop(now + 0.2);
+    } else if(type === 'hint') {
+      osc.frequency.setValueAtTime(500, now);
+      osc.frequency.setValueAtTime(700, now + 0.1);
+      osc.type = 'sine';
+      gain.gain.setValueAtTime(0.07, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+      osc.start(now); osc.stop(now + 0.25);
+    } else if(type === 'win') {
+      [523,659,784,1047].forEach((f,i) => {
+        const o2 = c.createOscillator(), g2 = c.createGain();
+        o2.connect(g2); g2.connect(c.destination);
+        o2.frequency.value = f; o2.type = 'sine';
+        g2.gain.setValueAtTime(0.08, now + i*0.15);
+        g2.gain.exponentialRampToValueAtTime(0.001, now + i*0.15 + 0.3);
+        o2.start(now + i*0.15); o2.stop(now + i*0.15 + 0.3);
+      });
+    }
+  },
+  suspend() {
+    if(this.ctx && this.ctx.state === 'running') this.ctx.suspend().catch(()=>{});
+  },
+  resumeCtx() {
+    if(this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(()=>{});
+  },
+  toggle() {
+    this.enabled = !this.enabled;
+    document.getElementById('sound-btn').textContent = this.enabled ? '🔊' : '🔇';
+    Storage.save('sound', this.enabled);
+  }
+};
+/* =====================================================================
+   STORAGE MANAGER
+   ===================================================================== */
+const Storage = {
+  /* Ключи, которые нужно синхронизировать с облаком Яндекс */
+  _cloudKeys: ['game','highscore','solved','solved_phrases','diff','theme','sound','app_v'],
+  _player: null,
+  _cloudData: null,
+  _savePending: false,
+
+  /* Вызывается один раз после инициализации SDK */
+  async initCloud() {
+    if (!ysdk) return;
+    try {
+      this._player = await ysdk.getPlayer({ scopes: false });
+      const data = await this._player.getData(this._cloudKeys);
+      if (data && typeof data === 'object') {
+        this._cloudData = data;
+        /* Заполняем localStorage из облака (облако приоритетнее) */
+        for (const k of this._cloudKeys) {
+          if (data[k] !== undefined) {
+            try { localStorage.setItem('cg_'+k, JSON.stringify(data[k])); } catch(e){}
+          }
+        }
+      }
+    } catch(e) {
+      console.warn('Yandex Player cloud storage unavailable:', e);
+      this._player = null;
+    }
+  },
+
+  /* Записывает в localStorage сразу, в облако — асинхронно с debounce */
+  save(k, v) {
+    try { localStorage.setItem('cg_'+k, JSON.stringify(v)); } catch(e){}
+    if (this._player && this._cloudKeys.includes(k)) {
+      if (!this._cloudData) this._cloudData = {};
+      this._cloudData[k] = v;
+      this._scheduleCloudSave();
+    }
+  },
+
+  load(k, def) {
+    try { const v = localStorage.getItem('cg_'+k); return v !== null ? JSON.parse(v) : def; } catch(e){ return def; }
+  },
+
+  remove(k) {
+    try { localStorage.removeItem('cg_'+k); } catch(e){}
+    if (this._player && this._cloudKeys.includes(k)) {
+      if (!this._cloudData) this._cloudData = {};
+      delete this._cloudData[k];
+      this._scheduleCloudSave();
+    }
+  },
+
+  _scheduleCloudSave() {
+    if (this._savePending) return;
+    this._savePending = true;
+    setTimeout(() => {
+      this._savePending = false;
+      if (!this._player || !this._cloudData) return;
+      this._player.setData(this._cloudData, true).catch(e => {
+        console.warn('Cloud save failed:', e);
+      });
+    }, 1000);
+  },
+
+  getSolvedPhrases() {
+    return this.load('solved_phrases', []);
+  },
+  addSolvedPhrase(id) {
+    const solved = this.getSolvedPhrases();
+    if (!solved.includes(id)) {
+      solved.push(id);
+      this.save('solved_phrases', solved);
+    }
+  },
+  clearSolvedPhrases() {
+    this.save('solved_phrases', []);
+  }
+};
+/* =====================================================================
+   TUTORIAL
+   ===================================================================== */
+const Tutorial={
+  active:false,step:0,targetCellIdx:-1,forceNext:false,
+  _highlightedKey:null,_suggestedCell:null,_advancing:false,
+
+  steps:[
+    {id:'welcome',title:'👋 Добро пожаловать!',text:'Обучение покажет основы игры.\nМожно пропустить в любой момент.',target:null,interactive:false},
+    {id:'board',title:'🔢 Зашифрованная фраза',text:'Каждое число — зашифрованная буква.\nОткрытые буквы помогут вам начать.',target:'#game-board',interactive:false,center:true},
+    {id:'select',title:'👆 Нажмите на ячейку',text:'Выберите любую пустую ячейку\nна игровом поле.',targetFn:'suggestedCell',interactive:true,allowActions:['select'],waitFor:'select'},
+    {id:'linked',title:'🔗 Одинаковые числа',text:'Все ячейки с тем же числом\nподсветились синим!\nОдинаковые числа = одинаковые буквы.',target:'#game-board',interactive:false,center:true},
+    {id:'input',title:'⌨️ Введите букву',text:'Нажмите подсвеченную клавишу\nна клавиатуре.',target:'#keyboard',interactive:true,allowActions:['input','select','clear'],waitFor:'correct-input',pos:'top',onEnter:'highlightKey'},
+    {id:'success',title:'✅ Верно!',text:'Отлично! Буква встала на место.',target:null,interactive:false},
+    {id:'error_input',title:'⚠️ Попробуем ошибку',text:'Теперь введите неправильную букву.\nНажмите подсвеченную клавишу!',target:'#keyboard',interactive:true,allowActions:['input','select'],waitFor:'wrong-input',pos:'top',onEnter:'highlightWrongKey'},
+    {id:'error_result',title:'💔 Ошибка!',text:'Ячейка покраснела и затряслась!\nВ игре вы потеряете жизнь ❤️.\nТри ошибки — поражение!',target:'#errors-display',interactive:false},
+    {id:'hint',title:'💡 Подсказка',text:'Нажмите кнопку «ПОДСКАЗКА».\nПервая подсказка откроет\nкатегорию фразы.',target:'#category-line',interactive:true,allowActions:['hint'],waitFor:'hint',pos:'top'},
+    {id:'hint_result',title:'📂 Категория открыта!',text:'Над полем появилась категория!\nЭто поможет угадать фразу.',target:'#category-line',interactive:false,pos:'far'},
+    {id:'hint2',title:'💡 Ещё подсказка',text:'Нажмите подсказку ещё раз.\nОткроется случайная буква!',target:'#category-line',interactive:true,allowActions:['hint'],waitFor:'hint',pos:'top'},
+    {id:'hint2_result',title:'✨ Буква открыта!',text:'Новая буква появилась на поле!\nПодсказки ограничены —\nиспользуйте с умом.',target:'#game-board',interactive:false,pos:'bottom'},
+    {id:'finish',title:'🎮 Удачи!',text:'Вы готовы!\nРазгадайте зашифрованную фразу!',target:null,interactive:false}
+  ],
+
+  allowsAction(action){
+    if(!this.active) return true;
+    const s=this.steps[this.step];
+    if(!s||!s.interactive) return false;
+    return s.allowActions&&s.allowActions.includes(action);
+  },
+
+  onAction(action,data){
+    if(!this.active||this._advancing) return;
+    const s=this.steps[this.step];
+    if(!s) return;
+    if(s.waitFor==='select'&&action==='select'){
+      this.targetCellIdx=data;
+      this._advancing=true;
+      setTimeout(()=>{this._advancing=false;this.next();},400);
+      return;
+    }
+    if(s.waitFor==='correct-input'){
+      if(action==='select'){
+        this.targetCellIdx=data;
+        this.highlightCorrectKey();
+        this.updateFinger();
+        return;
+      }
+      if(action==='correct-input'){
+        this._advancing=true;
+        this.clearKeyHighlight();
+        setTimeout(()=>{this._advancing=false;this.next();},700);
+        return;
+      }
+    }
+    if(s.waitFor==='wrong-input'){
+      if(action==='select'){
+        this.targetCellIdx=data;
+        this.highlightWrongKey();
+        this.updateFinger();
+        return;
+      }
+      if(action==='wrong-input'){
+        this._advancing=true;
+        this.clearKeyHighlight();
+        setTimeout(()=>{this._advancing=false;this.next();},800);
+        return;
+      }
+    }
+    if(s.waitFor==='hint'&&action==='hint'){
+      this._advancing=true;
+      setTimeout(()=>{this._advancing=false;this.next();},1000);
+      return;
+    }
+  },
+
+  start(){
+    this.active=true;this.step=0;this.targetCellIdx=-1;
+    this._highlightedKey=null;this._advancing=false;
+    G.stopTimer();
+    ysdk_gameplayStop();
+    const cands=G.cells.filter(c=>c.isLetter&&!c.locked&&!c.filled);
+    const multi=cands.filter(c=>G.cells.filter(x=>x.isLetter&&x.number===c.number).length>=2);
+    this._suggestedCell=(multi.length>0?multi[0]:cands[0])||null;
+    this.show();
+  },
+
+  show(){
+    const s=this.steps[this.step];
+    if(!s){this.end();return;}
+    this.stopFingerTracking();
+    const overlay=document.getElementById('tut-overlay');
+    const spot=document.getElementById('tut-spot');
+    const tipEl=document.getElementById('tut-tip');
+    overlay.style.display='block';
+    if(s.interactive)overlay.classList.add('interactive');
+    else overlay.classList.remove('interactive');
+    document.getElementById('tut-title').textContent=s.title;
+    document.getElementById('tut-text').textContent=s.text;
+    const dotsEl=document.getElementById('tut-dots');
+    dotsEl.innerHTML='';
+    this.steps.forEach((_,i)=>{const d=document.createElement('div');d.className='tut-dot'+(i===this.step?' active':i<this.step?' done':'');dotsEl.appendChild(d);});
+    const nextBtn=document.getElementById('tut-next');
+    nextBtn.textContent=this.step===this.steps.length-1?'НАЧАТЬ! 🎮':'ДАЛЕЕ ▶';
+    if(s.interactive&&s.waitFor){nextBtn.disabled=true;nextBtn.style.opacity='0.3';nextBtn.style.cursor='not-allowed';}
+    else{nextBtn.disabled=false;nextBtn.style.opacity='';nextBtn.style.cursor='';}
+    if(s.onEnter==='highlightKey')this.highlightCorrectKey();
+    if(s.onEnter==='highlightWrongKey')this.highlightWrongKey();
+    let targetEl=null;
+    if(s.targetFn==='suggestedCell'&&this._suggestedCell){
+      targetEl=document.querySelector('.char-card[data-idx="'+this._suggestedCell.idx+'"]');
+    }else if(s.target){
+      targetEl=document.querySelector(s.target);
+    }
+    if(targetEl){
+      const r=targetEl.getBoundingClientRect(),pad=8;
+      spot.style.display='block';
+      spot.style.left=(r.left-pad)+'px';spot.style.top=(r.top-pad)+'px';
+      spot.style.width=(r.width+pad*2)+'px';spot.style.height=(r.height+pad*2)+'px';
+      spot.className='tut-spot pulse';
+      overlay.classList.remove('no-spot');
+    }else{
+      spot.style.display='none';spot.className='tut-spot';
+      overlay.classList.add('no-spot');
+    }
+    requestAnimationFrame(()=>{
+      this._positionTip();
+      if(s.interactive&&s.waitFor) this.startFingerTracking();
+    });
+  },
+
+  highlightCorrectKey(){
+    this.clearKeyHighlight();
+    if(this.targetCellIdx<0)return;
+    const cell=G.cells[this.targetCellIdx];
+    if(!cell||!cell.isLetter)return;
+    const key=document.querySelector('.kb-key[data-letter="'+cell.upper+'"]');
+    if(key){key.classList.add('tut-glow');this._highlightedKey=key;}
+  },
+
+  highlightWrongKey(){
+    this.clearKeyHighlight();
+    if(G.selIdx<0){
+      const cands=G.cells.filter(c=>c.isLetter&&!c.locked&&!c.filled);
+      if(cands.length>0){G.selIdx=cands[0].idx;G.updateBoardHighlight();}
+    }
+    this.targetCellIdx=G.selIdx;
+    if(this.targetCellIdx<0)return;
+    const cell=G.cells[this.targetCellIdx];
+    if(!cell||!cell.isLetter)return;
+    const wrongLetters=ALPHA.split('').filter(l=>l!==cell.upper&&!G.isLetterBlocked(l));
+    if(wrongLetters.length===0)return;
+    const wrongLetter=wrongLetters[Math.floor(Math.random()*wrongLetters.length)];
+    const key=document.querySelector('.kb-key[data-letter="'+wrongLetter+'"]');
+    if(key){key.classList.add('tut-glow');this._highlightedKey=key;}
+  },
+
+  clearKeyHighlight(){
+    if(this._highlightedKey){this._highlightedKey.classList.remove('tut-glow');this._highlightedKey=null;}
+  },
+
+  showFinger(targetEl){
+    const finger=document.getElementById('tut-finger');
+    if(!finger||!targetEl){this.hideFinger();return;}
+    const r=targetEl.getBoundingClientRect();
+    finger.classList.remove('hidden');
+    finger.style.left=(r.left+r.width/2)+'px';
+    finger.style.top=(r.bottom+2)+'px';
+  },
+
+  hideFinger(){
+    const finger=document.getElementById('tut-finger');
+    if(finger) finger.classList.add('hidden');
+  },
+
+  updateFinger(){
+    const s=this.steps[this.step];
+    if(!s||!s.interactive||!s.waitFor){this.hideFinger();return;}
+    if(s.waitFor==='select'){
+      if(this._suggestedCell){
+        const el=document.querySelector('.char-card[data-idx="'+this._suggestedCell.idx+'"]');
+        this.showFinger(el);
+      }
+      return;
+    }
+    if(s.waitFor==='correct-input'||s.waitFor==='wrong-input'){
+      if(this._highlightedKey){this.showFinger(this._highlightedKey);}
+      return;
+    }
+    if(s.waitFor==='hint'){
+      const hintGroup=document.querySelector('#category-line .hint-bulb');
+      this.showFinger(hintGroup);
+      return;
+    }
+    this.hideFinger();
+  },
+
+  _positionTip(){
+    const s=this.steps[this.step];
+    if(!s) return;
+    const tipEl=document.getElementById('tut-tip');
+    const spot=document.getElementById('tut-spot');
+    if(!tipEl) return;
+    const vw=window.innerWidth, vh=window.innerHeight;
+    const margin=10;
+    const kbH=document.getElementById('keyboard').offsetHeight||0;
+
+    // No target — center
+    if(!spot||spot.style.display==='none'){
+      tipEl.style.left='50%';tipEl.style.top='50%';
+      tipEl.style.transform='translate(-50%,-50%)';tipEl.style.bottom='auto';
+      return;
+    }
+
+    const sr=spot.getBoundingClientRect();
+    const tr=tipEl.getBoundingClientRect();
+    const tipH=tr.height||160, tipW=tr.width||300;
+
+    const spaceAbove=sr.top - margin;
+    const spaceBelow=vh - sr.bottom - kbH - margin;
+    const forcePos=s.pos; // 'top' | 'bottom' | 'far' | undefined
+
+    let topPx;
+    if(forcePos==='top'){
+      // force near keyboard bottom
+      topPx = vh - kbH - tipH - margin;
+    } else if(forcePos==='far'){
+      // place as far from spot as possible
+      if(spaceBelow >= spaceAbove){ topPx = vh - kbH - tipH - margin; }
+      else { topPx = margin; }
+    } else if(forcePos==='bottom' || spaceBelow >= spaceAbove){
+      topPx = Math.min(sr.bottom + margin, vh - kbH - tipH - margin);
+    } else {
+      topPx = Math.max(margin, sr.top - tipH - margin);
+    }
+    topPx = Math.max(margin, Math.min(topPx, vh - kbH - tipH - margin));
+
+    // Horizontal: center, clamp to viewport
+    let left=(vw - tipW)/2;
+    if(left < margin) left=margin;
+    if(left + tipW > vw - margin) left=vw - tipW - margin;
+
+    tipEl.style.transform='none';
+    tipEl.style.left=left+'px';
+    tipEl.style.top=topPx+'px';
+    tipEl.style.bottom='auto';
+  },
+  _fingerRAF:null,
+  _lastSpotKey:'',
+  startFingerTracking(){
+    this.stopFingerTracking();
+    const tick=()=>{
+      if(!this.active){this.hideFinger();return;}
+      this.updateFinger();
+      // Repositon tip only when spot target has moved significantly
+      const spot=document.getElementById('tut-spot');
+      if(spot&&spot.style.display!=='none'){
+        const r=spot.getBoundingClientRect();
+        const key=Math.round(r.top)+'_'+Math.round(r.left)+'_'+Math.round(r.width)+'_'+Math.round(r.height);
+        if(key!==this._lastSpotKey){this._lastSpotKey=key;this._positionTip();}
+      }
+      this._fingerRAF=requestAnimationFrame(tick);
+    };
+    this._fingerRAF=requestAnimationFrame(tick);
+  },
+
+  stopFingerTracking(){
+    if(this._fingerRAF){cancelAnimationFrame(this._fingerRAF);this._fingerRAF=null;}
+    this.hideFinger();
+  },
+
+  next(){
+    this._advancing=false;
+    this.clearKeyHighlight();
+    this.stopFingerTracking();
+    const nextBtn=document.getElementById('tut-next');
+    nextBtn.disabled=false;nextBtn.style.opacity='';nextBtn.style.cursor='';
+    Sound.play('click');
+    this.step++;
+    if(this.step>=this.steps.length)this.end();
+    else this.show();
+  },
+
+  skip(){
+    this._advancing=false;
+    this.clearKeyHighlight();
+    this.stopFingerTracking();
+    Sound.play('click');
+    this.end();
+  },
+
+  end(){
+    this.active=false;this.step=0;this._advancing=false;
+    this.clearKeyHighlight();
+    this.stopFingerTracking();
+    const overlay=document.getElementById('tut-overlay');
+    overlay.style.display='none';
+    overlay.classList.remove('interactive','no-spot');
+    G.seconds=0;G.updateTimerDisplay();G.startTimer();ysdk_gameplayStart();
+  }
+};
+/* =====================================================================
+   GAME
+   ===================================================================== */
+const G = {
+  /* --- State --- */
+  phrase: null,       // {text, author, cat}
+  cells: [],          // [{char, upper, isLetter, number, filled, locked, idx}]
+  numberMap: {},      // {LETTER: number}
+  solvedGroups: new Set(),
+  prefilledAndCompletedGroups: new Set(),
+  isCategoryRevealed: false,
+  selIdx: -1,         // selected cell index
+  hintsLeft: 3,
+  errorsLeft: 3,
+  checkCount: 0,
+  seconds: 0,
+  timerID: null,
+  difficulty: 'medium',
+  gameOver: false,
+  isPaused: false,
+  theme: 'dark',
+  /* ================================================================
+     INIT
+     ================================================================ */
+  init() {
+    Sound.init();
+    /* --- Сброс статистики (v3) --- */
+    if (Storage.load('app_v', 0) < 3) {
+      Storage.save('highscore', 0);
+      Storage.clearSolvedPhrases();
+      Storage.save('solved', 0);
+      Storage.remove('game');
+      Storage.save('app_v', 3);
+    }
+    this.theme = Storage.load('theme', 'dark');
+    this.difficulty = Storage.load('diff', 'medium');
+    Sound.enabled = Storage.load('sound', true);
+    document.documentElement.setAttribute('data-theme', this.theme);
+    this.updateThemeButton();
+    document.getElementById('diff-display').textContent = {easy:'Легко',medium:'Средне',hard:'Сложно'}[this.difficulty];
+    document.getElementById('sound-btn').textContent = Sound.enabled ? '🔊' : '🔇';
+    document.getElementById('highscore').textContent = Storage.load('highscore', 0);
+    this.buildKeyboard();
+    this.updateBodyPadding();
+    this.bindEvents();
+    /* Подписка на SDK-события pause/resume */
+    if (ysdk) {
+      ysdk.on('game_api_pause', () => {
+        this.stopTimer();
+        Sound.suspend();
+      });
+      ysdk.on('game_api_resume', () => {
+        Sound.resumeCtx();
+        if (!this.gameOver && !this.isPaused) this.startTimer();
+      });
+    }
+    /* Check for saved game */
+    const saved = Storage.load('game', null);
+    if(saved) {
+      this.showWelcomeScreenWithContinue(saved);
+    } else {
+      this.showWelcomeScreen();
+    }
+    /* Сообщаем SDK что игра загружена и готова */
+    ysdk_ready();
+  },
+  /* ================================================================
+     NEW GAME
+     ================================================================ */
+  newGame() {
+    this.setMenuMode(false);
+    this.stopTimer();
+    this.gameOver = false;
+    this.isPaused = false;
+    this.isCategoryRevealed = false;
+    this._hintRevealText = '';
+    this.seconds = 0;
+    this.hintsLeft = DIFFICULTY_HINTS[this.difficulty] || 3;
+    this.errorsLeft = 3;
+    this.checkCount = 0;
+    this.selIdx = -1;
+    Storage.save('diff', this.difficulty);
+    document.getElementById('diff-display').textContent = {easy:'Легко',medium:'Средне',hard:'Сложно'}[this.difficulty];
+    this.phrase = this.getNewPhrase();
+    if (!this.phrase) {
+      alert("Поздравляем! Вы разгадали все шифровки. Начнём сначала.");
+      Storage.clearSolvedPhrases();
+      this.phrase = this.getNewPhrase();
+    }
+    this.buildCells();
+    this.solvedGroups = new Set();
+    this.prefilledAndCompletedGroups = new Set();
+    this.prefillStartingLetters();
+    this.render();
+
+    // Animate pre-filled groups
+    this.prefilledAndCompletedGroups.forEach(num => {
+      this.animateGroupFlip(num);
+      this.solvedGroups.add(num);
+    });
+
+    this.startTimer();
+    this.updateScore();
+    this.saveGame();
+    if(!this._skipTutorial){
+      Tutorial.start();
+    } else {
+      ysdk_gameplayStart();
+    }
+    this._skipTutorial=false;
+  },
+  getNewPhrase() {
+    const solved = Storage.getSolvedPhrases();
+    const diff = this.difficulty;
+
+    // Filter available phrases by difficulty and solved status
+    let pool = PHRASES.filter(p => {
+      if (solved.includes(p.text)) return false;
+      const len = p.text.replace(/[^а-яёА-ЯЁ]/g, '').length;
+      if (diff === 'easy') return len <= 28;
+      if (diff === 'medium') return len >= 15 && len <= 50;
+      return len >= 25;
+    });
+
+    // If no phrases left in the current difficulty, try any unsolved phrase
+    if (pool.length === 0) {
+      pool = PHRASES.filter(p => !solved.includes(p.text));
+    }
+
+    // If all phrases are solved, return null
+    if (pool.length === 0) {
+      return null;
+    }
+
+    return pool[Math.floor(Math.random() * pool.length)];
+  },
+  /* ================================================================
+     PRE-FILL STARTING LETTERS (20% non-adjacent unique letters)
+     ================================================================ */
+  prefillStartingLetters() {
+    const letterCells = this.cells.filter(c => c.isLetter);
+    const total = letterCells.length;
+    if(total === 0) return;
+    const count = Math.max(1, Math.ceil(total * 0.20));
+    const uniqueLetters = [...new Set(letterCells.map(c => c.upper))];
+    if(uniqueLetters.length === 0) return;
+    const targetCount = Math.min(count, uniqueLetters.length);
+    const letters = [...uniqueLetters];
+    const chosen = [];
+    while(chosen.length < targetCount && letters.length > 0) {
+      const idx = Math.floor(Math.random() * letters.length);
+      chosen.push(letters.splice(idx,1)[0]);
+    }
+    const selectedIdxs = new Set();
+    chosen.forEach(letter => {
+      const candidates = this.cells
+        .map((c,i) => ({c,i}))
+        .filter(x => x.c.isLetter && x.c.upper === letter)
+        .filter(x => !selectedIdxs.has(x.i-1) && !selectedIdxs.has(x.i) && !selectedIdxs.has(x.i+1));
+      if(candidates.length === 0) return;
+      const pick = candidates[Math.floor(Math.random() * candidates.length)];
+      pick.c.filled = pick.c.upper;
+      pick.c.locked = true;
+
+      // If this pre-fill completes a group, mark it for animation
+      const number = pick.c.number;
+      const groupCells = this.cells.filter(c => c.isLetter && c.number === number);
+      const isGroupComplete = groupCells.every(c => c.filled);
+      if (isGroupComplete) {
+        this.prefilledAndCompletedGroups.add(number);
+      }
+
+      selectedIdxs.add(pick.i);
+      selectedIdxs.add(pick.i-1);
+      selectedIdxs.add(pick.i+1);
+    });
+  },
+  checkGroupCompletion(number) {
+    if(this.solvedGroups.has(number)) return;
+    const group = this.cells.filter(c => c.isLetter && c.number === number);
+    if(group.length === 0) return;
+    if(group.every(c => c.filled === c.upper)) {
+      this.solvedGroups.add(number);
+      this.animateGroupFlip(number);
+    }
+  },
+  animateGroupFlip(number) {
+    const cards = document.querySelectorAll(`.char-card[data-number="${number}"]`);
+    cards.forEach(card => {
+      const numSpan = card.querySelector('.char-number');
+      const charCell = card.querySelector('.char-cell');
+      
+      if(numSpan) {
+        numSpan.classList.add('flip-number');
+        numSpan.addEventListener('animationend', () => {
+          numSpan.classList.remove('flip-number');
+          numSpan.style.visibility = 'hidden';
+          numSpan.textContent = '';
+        }, { once: true });
+      }
+
+      if(charCell) {
+        charCell.classList.add('flip-letter');
+        charCell.addEventListener('animationend', () => {
+          charCell.classList.remove('flip-letter');
+        }, { once: true });
+      }
+    });
+  },
+  buildCells() {
+    const txt = this.phrase.text;
+    /* Find unique letters */
+    const unique = [...new Set(txt.toUpperCase().split('').filter(c => ALPHA.includes(c)))];
+    const n = unique.length;
+    /* Assign random numbers 1..n, ensuring no number = letter's alphabet position */
+    let nums;
+    let attempts = 0;
+    do {
+      nums = Array.from({length:n},(_,i)=>i+1);
+      for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[nums[i],nums[j]]=[nums[j],nums[i]];}
+      attempts++;
+    } while(attempts < 200 && unique.some((l,i) => nums[i] === ALPHA.indexOf(l)+1));
+    this.numberMap = {};
+    unique.forEach((l,i) => { this.numberMap[l] = nums[i]; });
+    /* Build cells array */
+    this.cells = [];
+    for(let i=0; i<txt.length; i++){
+      const ch = txt[i];
+      const upper = ch.toUpperCase();
+      const isLetter = ALPHA.includes(upper);
+      this.cells.push({
+        char: ch,
+        upper: upper,
+        isLetter: isLetter,
+        number: isLetter ? this.numberMap[upper] : 0,
+        filled: '',
+        locked: false,
+        idx: i
+      });
+    }
+  },
+  /* ================================================================
+     RENDER GAME BOARD
+     ================================================================ */
+  render() {
+    this.renderInfo();
+    this.renderCategory();
+    this.renderBoard();
+    this.updateKeyboardState();
+    this.renderFreqPanel();
+    this.scheduleResize();
+  },
+  _appendHintBulb(container) {
+    const bulbWrap = document.createElement('div');
+    bulbWrap.style.cssText = 'display:flex;align-items:center;align-self:center;margin-left:4px';
+    const bulb = document.createElement('span');
+    bulb.className = 'hint-bulb glow';
+    bulb.textContent = '💡';
+    bulb.title = 'Использовать подсказку';
+    bulb.addEventListener('pointerup', (e) => { e.preventDefault(); this.useHint(); });
+    bulbWrap.appendChild(bulb);
+    container.appendChild(bulbWrap);
+  },
+  renderCategory() {
+    const container = document.getElementById('category-line');
+    if (!container) return;
+    container.innerHTML = '';
+
+    const hasContent = this.isCategoryRevealed || this.hintsLeft > 0;
+    container.style.display = hasContent ? 'flex' : 'none';
+    if (!hasContent) return;
+
+    if (this.isCategoryRevealed) {
+        const category = this.phrase.cat.toUpperCase();
+        for (let i = 0; i < category.length; i++) {
+            const card = document.createElement('div');
+            card.className = 'category-char-card';
+            const cell = document.createElement('div');
+            cell.className = 'category-char-cell';
+            cell.textContent = category[i];
+            card.appendChild(cell);
+            container.appendChild(card);
+        }
+        if (this.hintsLeft > 0) this._appendHintBulb(container);
+    } else {
+        const label = 'ПОДСКАЗКА';
+        for (let i = 0; i < label.length; i++) {
+            const card = document.createElement('div');
+            card.className = 'category-char-card';
+            const cell = document.createElement('div');
+            cell.className = 'category-char-cell cat-placeholder';
+            cell.textContent = label[i];
+            card.appendChild(cell);
+            container.appendChild(card);
+        }
+        this._appendHintBulb(container);
+    }
+  },
+  animateCategoryReveal(animated = true) {
+    const container = document.getElementById('category-line');
+    if (!container) return;
+
+    const category = this.phrase.cat.toUpperCase();
+
+    container.innerHTML = '';
+    container.style.display = 'flex';
+    for (let i = 0; i < category.length; i++) {
+        const card = document.createElement('div');
+        card.className = 'category-char-card';
+        const cell = document.createElement('div');
+        cell.className = 'category-char-cell';
+        card.appendChild(cell);
+        container.appendChild(card);
+    }
+    if (this.hintsLeft > 0) this._appendHintBulb(container);
+
+    const cells = container.querySelectorAll('.category-char-cell');
+
+    for (let i = 0; i < category.length; i++) {
+        const cell = cells[i];
+        const char = category[i];
+        if (animated) {
+            setTimeout(() => {
+                cell.textContent = char;
+                cell.classList.add('flip-letter');
+                cell.addEventListener('animationend', () => {
+                    cell.classList.remove('flip-letter');
+                }, { once: true });
+            }, i * 50);
+        } else {
+            cell.textContent = char;
+        }
+    }
+  },
+  renderHintArea() {
+    // Лампочка теперь встроена в #category-line через renderCategory
+    this.renderCategory();
+  },
+  flashHintAlert() {
+    const bulb = document.querySelector('#category-line .hint-bulb');
+    if(!bulb || this.hintsLeft <= 0) return;
+    bulb.classList.remove('glow','alert');
+    void bulb.offsetWidth; // reflow
+    bulb.classList.add('alert');
+    bulb.addEventListener('animationend', () => {
+      bulb.classList.remove('alert');
+      bulb.classList.add('glow');
+    }, {once: true});
+  },
+  renderInfo() {
+    const solved = Storage.getSolvedPhrases().length;
+    const hearts = '❤️'.repeat(this.errorsLeft) + '🖤'.repeat(3 - this.errorsLeft);
+    const errEl = document.getElementById('errors-display');
+    const solEl = document.getElementById('solved-display');
+    if(errEl) errEl.textContent = hearts;
+    if(solEl) solEl.textContent = '✅ ' + solved;
+  },
+  renderBoard() {
+    const board = document.getElementById('game-board');
+    board.innerHTML = '';
+    const words = [];
+    let currentWord = [];
+    for(let i=0; i<this.cells.length; i++){
+      const c = this.cells[i];
+      if(c.char === ' ') {
+        if(currentWord.length) words.push(currentWord);
+        currentWord = [];
+      } else {
+        currentWord.push(c);
+      }
+    }
+    if(currentWord.length) words.push(currentWord);
+    words.forEach((w, wi) => {
+      const wDiv = document.createElement('div');
+      wDiv.className = 'word';
+      wDiv.style.animationDelay = (wi * 0.05) + 's';
+      w.forEach(c => {
+        if(c.isLetter) {
+          const card = document.createElement('div');
+          card.className = 'char-card' + (c.locked ? ' locked' : '');
+          card.dataset.idx = c.idx;
+          card.dataset.number = c.number;
+          const numSpan = document.createElement('div');
+          numSpan.className = 'char-number';
+          numSpan.textContent = c.number;
+          const group = this.cells.filter(x => x.isLetter && x.number === c.number);
+          const groupSolved = group.length > 0 && group.every(x => x.filled === x.upper);
+          if(groupSolved) {
+            numSpan.style.visibility = 'hidden';
+          }
+          const cellDiv = document.createElement('div');
+          cellDiv.className = 'char-cell';
+          cellDiv.textContent = c.filled;
+          card.appendChild(numSpan);
+          card.appendChild(cellDiv);
+          card.addEventListener('pointerup', (e) => { e.preventDefault(); this.selectCell(c.idx); });
+          wDiv.appendChild(card);
+        } else {
+          const punct = document.createElement('div');
+          punct.className = 'char-punct';
+          punct.textContent = c.char;
+          wDiv.appendChild(punct);
+        }
+      });
+      board.appendChild(wDiv);
+      /* Add space between words */
+      if(wi < words.length - 1){
+        const sp = document.createElement('div');
+        sp.className = 'char-space';
+        board.appendChild(sp);
+      }
+    });
+    this.updateBoardHighlight();
+  },
+  updateBoardHighlight() {
+    const cards = document.querySelectorAll('.char-card');
+    const selCell = this.selIdx >= 0 ? this.cells[this.selIdx] : null;
+    cards.forEach(card => {
+      const idx = parseInt(card.dataset.idx);
+      const c = this.cells[idx];
+      card.classList.remove('selected', 'highlighted');
+      if(selCell && idx === this.selIdx) {
+        card.classList.add('selected');
+      } else if(selCell && c.number === selCell.number && c.isLetter) {
+        card.classList.add('highlighted');
+      }
+      /* Update filled text */
+      const cellDiv = card.querySelector('.char-cell');
+      if(cellDiv) cellDiv.textContent = c.filled;
+    });
+  },
+  /* ================================================================
+     DYNAMIC CELL SIZING
+     ================================================================ */
+  _resizeRAF: null,
+  updateBodyPadding() {
+    // keyboard is now in normal flow — no padding compensation needed
+  },
+  scheduleResize() {
+    if (this._resizeRAF) cancelAnimationFrame(this._resizeRAF);
+    this._resizeRAF = requestAnimationFrame(() => {
+      this._resizeRAF = null;
+      this.updateBodyPadding();
+      this.resizeGameCells();
+    });
+  },
+  resizeGameCells() {
+    const boardEl = document.getElementById('game-board');
+    if (!boardEl || this.cells.length === 0) return;
+
+    // Force full reflow so all flex children have settled
+    void document.body.offsetHeight;
+
+    // Measure available space by subtracting all non-game-area siblings from viewport height
+    const bodyH = window.innerHeight;
+    let usedH = 0;
+    for (const child of document.body.children) {
+      if (child.id === 'game-area') continue;
+      const st = getComputedStyle(child);
+      if (st.display === 'none' || st.position === 'fixed' || st.position === 'absolute') continue;
+      usedH += child.getBoundingClientRect().height;
+    }
+    const availH = Math.max(0, bodyH - usedH);
+    const availW = boardEl.clientWidth;
+    if (availH < 30 || availW < 30) return;
+
+    const words = [];
+    let cur = [];
+    for (const c of this.cells) {
+      if (c.char === ' ') { if (cur.length) words.push(cur); cur = []; }
+      else cur.push(c);
+    }
+    if (cur.length) words.push(cur);
+    if (words.length === 0) return;
+
+    // Binary search with 0.1px precision for smooth sizing (10x scale)
+    let lo = 60, hi = 480, best = lo;
+    while (lo <= hi) {
+      const mid = Math.floor((lo + hi) / 2);
+      const cs = mid / 10;
+      if (this._cellsFit(cs, words, availW, availH)) { best = mid; lo = mid + 1; }
+      else { hi = mid - 1; }
+    }
+
+    this._applyCellSize(best / 10, boardEl);
+  },
+  _cellsFit(cs, words, availW, availH) {
+    const cardW = cs + 4;
+    const inGap = Math.max(1, Math.round(cs * 0.07));
+    const punctW = Math.max(6, Math.round(cs * 0.45));
+    const colGap = Math.max(4, Math.round(cs * 0.4));
+    const rowGap = Math.max(2, Math.round(cs * 0.18));
+    const wordMB = Math.max(2, Math.round(cs * 0.18));
+    const bPad = Math.max(4, Math.round(cs * 0.3));
+
+    const innerW = availW - bPad * 2;
+
+    const wordWidths = words.map(w => {
+      let wid = 0;
+      w.forEach((c, ci) => {
+        wid += c.isLetter ? cardW : punctW;
+        if (ci < w.length - 1) wid += inGap;
+      });
+      return wid;
+    });
+
+    if (Math.max(...wordWidths) > innerW) return false;
+
+    // Include .char-space elements between words (they are separate flex items in the board)
+    const spaceW = Math.max(6, Math.round(cs * 0.5));
+    const flexItems = [];
+    wordWidths.forEach((ww, wi) => {
+      if (wi > 0) flexItems.push(spaceW);
+      flexItems.push(ww);
+    });
+
+    let curX = 0, rows = 1;
+    flexItems.forEach((itemW, i) => {
+      if (i === 0) { curX = itemW; }
+      else if (curX + colGap + itemW > innerW) { rows++; curX = itemW; }
+      else { curX += colGap + itemW; }
+    });
+
+    const cellH = cs + 2;
+    const cardH = cellH * 2;
+    const totalH = rows * (cardH + wordMB) + Math.max(0, rows - 1) * rowGap + bPad * 2;
+
+    return totalH <= availH;
+  },
+  _applyCellSize(cs, boardEl) {
+    const bw = (cs <= 18 ? 1 : cs <= 24 ? 1.5 : 2) + 'px';
+    const fs = Math.min(1.1, Math.max(0.5, cs * 0.033)) + 'em';
+    const inGap = Math.max(1, Math.round(cs * 0.07)) + 'px';
+    const colGap = Math.max(4, Math.round(cs * 0.4)) + 'px';
+    const rowGap = Math.max(2, Math.round(cs * 0.18)) + 'px';
+    const wordMB = Math.max(2, Math.round(cs * 0.18)) + 'px';
+    const punctW = Math.max(6, Math.round(cs * 0.45)) + 'px';
+    const spaceW = Math.max(6, Math.round(cs * 0.5)) + 'px';
+    const cellH = (cs + 2) + 'px';
+    const cardH = ((cs + 2) * 2) + 'px';
+    const bPad = Math.max(4, Math.round(cs * 0.3)) + 'px';
+
+    boardEl.style.gap = rowGap + ' ' + colGap;
+    boardEl.style.padding = bPad;
+
+    boardEl.querySelectorAll('.char-card').forEach(el => { el.style.width = (cs + 4) + 'px'; });
+    boardEl.querySelectorAll('.char-number').forEach(el => {
+      el.style.width = cs + 'px'; el.style.height = cellH;
+      el.style.lineHeight = cellH; el.style.fontSize = fs; el.style.borderWidth = bw;
+    });
+    boardEl.querySelectorAll('.char-cell').forEach(el => {
+      el.style.width = cs + 'px'; el.style.height = cellH;
+      el.style.fontSize = fs; el.style.borderWidth = bw;
+    });
+    boardEl.querySelectorAll('.word').forEach(el => {
+      el.style.gap = inGap; el.style.marginBottom = wordMB;
+    });
+    boardEl.querySelectorAll('.char-punct').forEach(el => {
+      el.style.width = punctW; el.style.height = cardH; el.style.fontSize = fs;
+    });
+    boardEl.querySelectorAll('.char-space').forEach(el => {
+      el.style.width = spaceW; el.style.height = cardH;
+    });
+  },
+  /* ================================================================
+     SELECT CELL
+     ================================================================ */
+  selectCell(idx) {
+    if(this.gameOver) return;
+    if(!Tutorial.allowsAction('select')) return;
+    const c = this.cells[idx];
+    if(!c || !c.isLetter) return;
+    Sound.play('click');
+    this.selIdx = idx;
+    this.updateBoardHighlight();
+    if(Tutorial.active) Tutorial.onAction('select', idx);
+  },
+  /* ================================================================
+     INPUT LETTER (from keyboard)
+     ================================================================ */
+  inputLetter(letter) {
+    if(this.gameOver) return;
+    if(!Tutorial.allowsAction('input')) return;
+    if(this.selIdx < 0) return;
+    const c = this.cells[this.selIdx];
+    if(!c || !c.isLetter || c.locked) return;
+    const upper = letter.toUpperCase();
+    if(!ALPHA.includes(upper)) return;
+    /* Check if this letter is blocked (all instances correctly filled) */
+    if(this.isLetterBlocked(upper)) {
+      Sound.play('error');
+      return;
+    }
+    /* Ошибка: введена неверная буква */
+    if(upper !== c.upper) {
+      if(!Tutorial.active) this.errorsLeft = Math.max(0, this.errorsLeft - 1);
+      c.filled = upper;
+      const card = document.querySelector(`.char-card[data-idx="${c.idx}"]`);
+      if(card) card.classList.add('flash-err');
+      Sound.play('error');
+      this.flashHintAlert();
+      this.updateBoardHighlight();
+      this.updateKeyboardState();
+      this.updateScore();
+      this.renderInfo();
+      this.saveGame();
+      if(!Tutorial.active && this.errorsLeft <= 0) {
+        setTimeout(() => { this.showDefeatByErrors(); }, 200);
+        return;
+      }
+      if(this.errorTimeoutID) clearTimeout(this.errorTimeoutID);
+      const capturedUpper = upper;
+      const capturedCell = c;
+      const capturedCard = card;
+      this.errorTimeoutID = setTimeout(() => {
+        this.errorTimeoutID = null;
+        if(capturedCell.filled === capturedUpper && capturedUpper !== capturedCell.upper) {
+          capturedCell.filled = '';
+        }
+        if(capturedCard) capturedCard.classList.remove('flash-err');
+        this.updateBoardHighlight();
+        this.updateKeyboardState();
+        this.updateScore();
+        this.saveGame();
+      }, 2000);
+      if(Tutorial.active) { Tutorial.onAction('wrong-input'); }
+      return;
+    }
+    Sound.play('click');
+    c.filled = upper;
+    this._resetIdleTimer();
+    this.updateBoardHighlight();
+    this.updateKeyboardState();
+    this.updateScore();
+    this.checkGroupCompletion(c.number);
+    this.saveGame();
+    if(Tutorial.active) { this.advanceToNext(); Tutorial.onAction('correct-input'); return; }
+    /* Check win */
+    if(this.checkWin()) return;
+    /* Auto-advance to next empty cell */
+    this.advanceToNext();
+  },
+  /* Clear current cell */
+  clearLetter() {
+    if(this.gameOver || this.selIdx < 0) return;
+    if(!Tutorial.allowsAction('clear')) return;
+    const c = this.cells[this.selIdx];
+    if(!c || !c.isLetter || c.locked) return;
+    if(c.filled) {
+      c.filled = '';
+      this.updateBoardHighlight();
+      this.updateKeyboardState();
+      this.updateScore();
+      this.saveGame();
+    } else {
+      /* Move to previous non-locked cell */
+      this.advanceToPrev();
+      const c2 = this.cells[this.selIdx];
+      if(c2 && c2.filled && !c2.locked) {
+        c2.filled = '';
+        this.updateBoardHighlight();
+        this.updateKeyboardState();
+        this.saveGame();
+      }
+    }
+  },
+  /* ================================================================
+     ADVANCE SELECTION
+     ================================================================ */
+  advanceToNext() {
+    for(let i = this.selIdx + 1; i < this.cells.length; i++) {
+      if(this.cells[i].isLetter && !this.cells[i].locked && !this.cells[i].filled) {
+        this.selIdx = i;
+        this.updateBoardHighlight();
+        this.scrollToSelected();
+        return;
+      }
+    }
+    /* Wrap around */
+    for(let i = 0; i < this.selIdx; i++) {
+      if(this.cells[i].isLetter && !this.cells[i].locked && !this.cells[i].filled) {
+        this.selIdx = i;
+        this.updateBoardHighlight();
+        this.scrollToSelected();
+        return;
+      }
+    }
+    /* All filled — deselect */
+    this.selIdx = -1;
+    this.updateBoardHighlight();
+  },
+  advanceToPrev() {
+    for(let i = this.selIdx - 1; i >= 0; i--) {
+      if(this.cells[i].isLetter && !this.cells[i].locked) {
+        this.selIdx = i;
+        this.updateBoardHighlight();
+        this.scrollToSelected();
+        return;
+      }
+    }
+  },
+  advanceRight() {
+    for(let i = this.selIdx + 1; i < this.cells.length; i++) {
+      if(this.cells[i].isLetter) {
+        this.selIdx = i;
+        this.updateBoardHighlight();
+        this.scrollToSelected();
+        return;
+      }
+    }
+  },
+  advanceLeft() {
+    for(let i = this.selIdx - 1; i >= 0; i--) {
+      if(this.cells[i].isLetter) {
+        this.selIdx = i;
+        this.updateBoardHighlight();
+        this.scrollToSelected();
+        return;
+      }
+    }
+  },
+  scrollToSelected() {
+    // Прокрутку отключено - позиция игрового поля остаётся статичной
+  },
+  /* ================================================================
+     KEYBOARD STATE
+     ================================================================ */
+  isLetterBlocked(letter) {
+    /* A letter is blocked if ALL cells where original=letter are correctly filled */
+    const total = this.cells.filter(c => c.isLetter && c.upper === letter);
+    if(total.length === 0) return false;
+    const correct = total.filter(c => c.filled === letter);
+    return correct.length === total.length;
+  },
+  isLetterGreen(letter) {
+    /* A letter is green if it's correctly placed in at least 1 cell, but not all cells */
+    const total = this.cells.filter(c => c.isLetter && c.upper === letter);
+    if(total.length === 0) return false;
+    const correct = total.filter(c => c.filled === letter);
+    return correct.length > 0 && correct.length < total.length;
+  },
+  updateKeyboardState() {
+    document.querySelectorAll('.kb-key[data-letter]').forEach(key => {
+      const l = key.dataset.letter;
+      key.classList.remove('green', 'blocked');
+      if(this.isLetterBlocked(l)) {
+        key.classList.add('blocked');
+      } else if(this.isLetterGreen(l)) {
+        key.classList.add('green');
+      }
+    });
+  },
+  /* ================================================================
+     BUILD KEYBOARD (once)
+     ================================================================ */
+  buildKeyboard() {
+    const kb = document.getElementById('keyboard');
+    kb.innerHTML = '';
+    KB_ROWS.forEach((row, ri) => {
+      const rowDiv = document.createElement('div');
+      rowDiv.className = 'kb-row';
+      row.forEach(letter => {
+        const btn = document.createElement('button');
+        btn.className = 'kb-key';
+        btn.textContent = letter;
+        btn.dataset.letter = letter;
+        btn.setAttribute('aria-label', letter);
+        btn.addEventListener('pointerup', (e) => { e.preventDefault(); this.inputLetter(letter); });
+        rowDiv.appendChild(btn);
+      });
+      /* Add backspace to last row */
+      if(ri === KB_ROWS.length - 1) {
+        const bksp = document.createElement('button');
+        bksp.className = 'kb-key bksp';
+        bksp.textContent = '⌫';
+        bksp.setAttribute('aria-label', 'Удалить');
+        bksp.addEventListener('pointerup', (e) => { e.preventDefault(); this.clearLetter(); });
+        rowDiv.appendChild(bksp);
+      }
+      kb.appendChild(rowDiv);
+    });
+  },
+  /* ================================================================
+     BIND EVENTS
+     ================================================================ */
+  bindEvents() {
+    /* Prevent context menu (Yandex Games req 1.6/6.1.8) */
+    document.addEventListener('contextmenu', (e) => e.preventDefault());
+    /* Physical keyboard */
+    document.addEventListener('keydown', (e) => {
+      if(e.key === 'Escape') {
+        if(Tutorial.active) { Tutorial.skip(); return; }
+        if(this.isPaused) { this.resumeGame(); return; }
+        if(!this.gameOver && this.cells.length > 0) { this.pauseGame(); return; }
+      }
+      if(this.gameOver || this.isPaused) return;
+      const key = e.key;
+      if(key === 'Backspace' || key === 'Delete') {
+        e.preventDefault();
+        this.clearLetter();
+      } else if(key === 'ArrowRight') {
+        e.preventDefault();
+        this.advanceRight();
+      } else if(key === 'ArrowLeft') {
+        e.preventDefault();
+        this.advanceLeft();
+      } else if(key.length === 1) {
+        const upper = key.toUpperCase();
+        if(ALPHA.includes(upper)) {
+          e.preventDefault();
+          this.inputLetter(upper);
+        }
+      }
+    });
+    /* Pause timer and mute sound when tab hidden (Yandex req 1.3) */
+    document.addEventListener('visibilitychange', () => {
+      if(document.hidden) {
+        this.stopTimer();
+        Sound.suspend();
+      } else {
+        Sound.resumeCtx();
+        if(!this.gameOver && !this.isPaused) this.startTimer();
+      }
+    });
+    /* Buttons */
+    document.getElementById('pause-btn').addEventListener('click', () => { Sound.play('click'); this.pauseGame(); });
+    document.getElementById('theme-btn').addEventListener('click', () => { Sound.play('click'); this.toggleTheme(); });
+    document.getElementById('sound-btn').addEventListener('click', () => { Sound.play('click'); Sound.toggle(); });
+  },
+  /* ================================================================
+     HINTS
+     ================================================================ */
+  useHint() {
+    if(this.gameOver || this.hintsLeft <= 0) return;
+    if(!Tutorial.allowsAction('hint')) return;
+    Sound.play('hint');
+    this._resetIdleTimer();
+
+    if (!this.isCategoryRevealed) {
+        this.isCategoryRevealed = true;
+        this.hintsLeft--;
+        this._hintRevealText = this.phrase.cat ? this.phrase.cat.toUpperCase() : '...';
+        this.animateCategoryReveal(true);
+        this.renderHintArea();
+        this.updateScore();
+        this.saveGame();
+        this.scheduleResize();
+        if(Tutorial.active) Tutorial.onAction('hint');
+        return;
+    }
+
+    /* Find cells not correctly filled yet */
+    const unrevealedCells = this.cells.filter(c => c.isLetter && !c.locked && c.filled !== c.upper);
+    if(unrevealedCells.length === 0) return;
+    /* Prefer letters that are completely unknown (no correct instance anywhere on board) */
+    const unknownCells = unrevealedCells.filter(c => {
+      const group = this.cells.filter(x => x.isLetter && x.number === c.number);
+      return !group.some(x => x.filled === x.upper);
+    });
+    const hintPool = unknownCells.length > 0 ? unknownCells : unrevealedCells;
+    const c = hintPool[Math.floor(Math.random() * hintPool.length)];
+    c.filled = c.upper;
+    c.locked = true;
+    this.checkGroupCompletion(c.number);
+    this.hintsLeft--;
+    this._hintRevealText = c.upper;
+    this.renderHintArea();
+
+    const card = document.querySelector(`.char-card[data-idx="${c.idx}"]`);
+    if(card) {
+      card.classList.add('flash-ok');
+      setTimeout(() => card.classList.remove('flash-ok'), 500);
+    }
+
+    this.updateBoardHighlight();
+    this.updateKeyboardState();
+    this.updateScore();
+    this.saveGame();
+    this.scheduleResize();
+    if(Tutorial.active) { Tutorial.onAction('hint'); return; }
+    this.checkWin();
+  },
+
+  /* ================================================================
+     CHECK WIN
+     ================================================================ */
+  checkWin() {
+    const letterCells = this.cells.filter(c => c.isLetter);
+    const allCorrect = letterCells.every(c => c.filled === c.upper);
+    if(allCorrect) {
+      this.gameOver = true;
+      this.stopTimer();
+      ysdk_gameplayStop();
+      Sound.play('win');
+      this.showVictory();
+      return true;
+    }
+    return false;
+  },
+  /* ================================================================
+     SCORE
+     ================================================================ */
+  calculateScore() {
+    const base = 1000;
+    const speedBonus = Math.max(0, 500 - this.seconds);
+    const diff = this.difficulty;
+    const maxHints = DIFFICULTY_HINTS[this.difficulty] || 3;
+    const hintUsed = Math.max(0, maxHints - this.hintsLeft);
+    const hintPenalty = hintUsed * 50;
+    const errorsUsed = 3 - (this.errorsLeft !== undefined ? this.errorsLeft : 3);
+    const errorPenalty = errorsUsed * 100;
+    let checkPenalty = this.checkCount * 30;
+    if(diff === 'easy') checkPenalty = 0;
+    if(diff === 'hard') checkPenalty = this.checkCount * 60;
+    const mult = diff === 'easy' ? 1 : diff === 'medium' ? 1.5 : 2;
+    return Math.max(0, Math.round((base + speedBonus - hintPenalty - errorPenalty - checkPenalty) * mult));
+  },
+  updateScore() {
+    document.getElementById('score').textContent = this.calculateScore();
+    this.updateProgress();
+  },
+  updateProgress() {
+    const total = this.cells.filter(c => c.isLetter).length;
+    const filled = this.cells.filter(c => c.isLetter && c.filled === c.upper).length;
+    const pct = total > 0 ? (filled / total * 100).toFixed(1) : 0;
+    const bar = document.getElementById('progress-fill');
+    if(bar) bar.style.width = pct + '%';
+  },
+  /* ================================================================
+     TIMER
+     ================================================================ */
+  _resetIdleTimer() {
+    if(this._idleTimerID) clearTimeout(this._idleTimerID);
+    if(this.gameOver || this.isPaused || this.hintsLeft <= 0) return;
+    this._idleTimerID = setTimeout(() => {
+      this._idleTimerID = null;
+      this.flashHintAlert();
+      this._resetIdleTimer();
+    }, 30000);
+  },
+  startTimer() {
+    this.stopTimer();
+    this._resetIdleTimer();
+    this.timerID = setInterval(() => {
+      if(this.gameOver) return;
+      this.seconds++;
+      this.updateTimerDisplay();
+      this.updateScore();
+      /* Hard mode: 10 min limit */
+      if(this.difficulty === 'hard' && this.seconds >= 600) {
+        this.gameOver = true;
+        this.stopTimer();
+        this.showDefeat();
+      }
+    }, 1000);
+    this.updateTimerDisplay();
+  },
+  stopTimer() {
+    if(this.timerID) { clearInterval(this.timerID); this.timerID = null; }
+    if(this._idleTimerID) { clearTimeout(this._idleTimerID); this._idleTimerID = null; }
+  },
+  updateTimerDisplay() {
+    const m = String(Math.floor(this.seconds/60)).padStart(2,'0');
+    const s = String(this.seconds%60).padStart(2,'0');
+    const el = document.getElementById('timer');
+    el.textContent = `${m}:${s}`;
+    /* On hard mode, show red when < 2 min left */
+    if(this.difficulty === 'hard' && this.seconds >= 480) {
+      el.style.color = 'var(--c-red)';
+    } else {
+      el.style.color = '';
+    }
+  },
+  /* ================================================================
+     FREQUENCY ANALYSIS
+     ================================================================ */
+  renderFreqPanel() {
+    const panel = document.getElementById('freq-panel');
+    if(this.difficulty === 'hard') {
+      panel.innerHTML = '';
+      return;
+    }
+    /* Count letter frequencies in the original text (by number) */
+    const numCounts = {};
+    this.cells.forEach(c => {
+      if(c.isLetter) {
+        numCounts[c.number] = (numCounts[c.number]||0) + 1;
+      }
+    });
+    const totalLetters = this.cells.filter(c=>c.isLetter).length;
+    /* Sort by frequency descending */
+    const sorted = Object.entries(numCounts).sort((a,b) => b[1]-a[1]);
+    const maxCount = sorted.length ? sorted[0][1] : 1;
+    /* Russian freq sorted */
+    const ruSorted = Object.entries(RU_FREQ).sort((a,b) => b[1]-a[1]).slice(0, sorted.length);
+    const maxRu = ruSorted.length ? ruSorted[0][1] : 1;
+    let html = `<button class="freq-toggle" id="freq-toggle-btn">📊 Частотный анализ</button>`;
+    html += `<div id="freq-content" class="freq-content">`;
+    /* Cipher text frequencies */
+    html += `<div class="freq-section"><h3>Частота чисел в шифротексте</h3>`;
+    sorted.forEach(([num, count]) => {
+      const pct = (count/totalLetters*100).toFixed(1);
+      const w = (count/maxCount*100).toFixed(0);
+      html += `<div class="fbar-row" title="Число ${num}: ${count} раз (${pct}%)">
+        <span class="fbar-lbl">${num}</span>
+        <div class="fbar-bg"><div class="fbar-fill cipher" style="width:${w}%"></div></div>
+        <span class="fbar-val">${count} (${pct}%)</span>
+      </div>`;
+    });
+    html += `</div>`;
+    /* Reference Russian frequencies */
+    html += `<div class="freq-section"><h3>Эталонная частотность русского языка</h3>`;
+    ruSorted.forEach(([letter, freq]) => {
+      const w = (freq/maxRu*100).toFixed(0);
+      html += `<div class="fbar-row" title="${letter}: ${freq}%">
+        <span class="fbar-lbl">${letter}</span>
+        <div class="fbar-bg"><div class="fbar-fill ref" style="width:${w}%"></div></div>
+        <span class="fbar-val">${freq}%</span>
+      </div>`;
+    });
+    html += `</div></div>`;
+    panel.innerHTML = html;
+    const toggleBtn = document.getElementById('freq-toggle-btn');
+    if(toggleBtn) {
+      toggleBtn.addEventListener('click', () => {
+        Sound.play('click');
+        const content = document.getElementById('freq-content');
+        if(content) content.classList.toggle('show');
+      });
+    }
+  },
+  /* ================================================================
+     MODAL BUILDER
+     ================================================================ */
+  buildModal(el, lines, actions, options = {}) {
+    el._modalParams = {lines, actions, options};
+    el.innerHTML = '';
+
+    lines.forEach(({text, style, type, spacerBefore}, i) => {
+      if (spacerBefore) {
+        const sep = document.createElement('div');
+        sep.className = 'modal-sep';
+        el.appendChild(sep);
+      }
+
+      const resolvedType = type || (i === 0 && style ? 'heading' : 'body');
+      let elem;
+
+      if (resolvedType === 'heading') {
+        elem = document.createElement('h2');
+        elem.className = 'modal-title' + (style ? ' ' + style : '');
+      } else if (resolvedType === 'quote') {
+        elem = document.createElement('div');
+        elem.className = 'modal-quote';
+      } else if (resolvedType === 'author') {
+        elem = document.createElement('div');
+        elem.className = 'modal-author';
+      } else if (resolvedType === 'stat') {
+        elem = document.createElement('div');
+        elem.className = 'modal-stat';
+      } else if (resolvedType === 'badge') {
+        elem = document.createElement('div');
+        elem.className = 'modal-badge';
+      } else {
+        elem = document.createElement('p');
+        elem.className = 'modal-body' + (style ? ' ' + style : '');
+      }
+
+      elem.textContent = text;
+      if (options.animated) { elem.style.opacity = '0'; elem.style.transform = 'translateY(8px)'; }
+      el.appendChild(elem);
+    });
+
+    if (actions.length) {
+      const actWrapper = document.createElement('div');
+      actWrapper.className = 'modal-actions';
+      actions.forEach(({label, action, primary, spacerBefore}) => {
+        if (spacerBefore) {
+          const sep = document.createElement('div');
+          sep.className = 'modal-sep';
+          sep.style.margin = '2px auto';
+          actWrapper.appendChild(sep);
+        }
+        const btn = document.createElement('button');
+        btn.className = 'modal-btn' + (primary ? ' primary' : '');
+        btn.dataset.action = action;
+        btn.textContent = label;
+        actWrapper.appendChild(btn);
+      });
+      el.appendChild(actWrapper);
+    }
+
+    if (options.animated) {
+      const toAnim = el.querySelectorAll('.modal-title,.modal-body,.modal-quote,.modal-author,.modal-stat,.modal-badge');
+      toAnim.forEach((elem, i) => {
+        setTimeout(() => {
+          elem.style.transition = 'opacity .4s ease, transform .4s ease';
+          elem.style.opacity = '1';
+          elem.style.transform = 'translateY(0)';
+        }, (options.animDelay || 120) * i);
+      });
+    }
+  },
+  // Legacy alias kept for safety
+  buildModalCells(el, lines, actions, options = {}) { this.buildModal(el, lines, actions, options); },
+  /* ================================================================
+     VICTORY / DEFEAT MODALS
+     ================================================================ */
+  showVictory() {
+    const score = this.calculateScore();
+    const hs = Storage.load('highscore', 0);
+    const newHS = score > hs;
+    if(newHS) Storage.save('highscore', score);
+    Storage.addSolvedPhrase(this.phrase.text);
+    const solved = Storage.load('solved', 0) + 1;
+    Storage.save('solved', solved);
+    Storage.remove('game');
+    document.getElementById('highscore').textContent = Math.max(score, hs);
+    const m = String(Math.floor(this.seconds/60)).padStart(2,'0');
+    const s = String(this.seconds%60).padStart(2,'0');
+    const modal = document.getElementById('modal');
+    const lines = [
+      {text: '🎉 ПОБЕДА', type: 'heading', style: 'green'},
+      {text: this.phrase.text, type: 'quote'},
+      {text: '— ' + this.phrase.author, type: 'author'},
+      {text: '⏱ ' + m + ':' + s + '   ⭐ ' + score, type: 'stat'},
+    ];
+    if(newHS) lines.push({text: '🏆 НОВЫЙ РЕКОРД!', type: 'badge'});
+    const actions = [
+      {label: '▶ ДАЛЕЕ', action: 'nextgame', primary: true},
+      {label: '🏠 ГЛАВНОЕ МЕНЮ', action: 'mainmenu'},
+    ];
+    this.buildModal(modal, lines, actions);
+    this.showModal();
+    this.startConfetti();
+  },
+  showDefeat() {
+    ysdk_gameplayStop();
+    Storage.remove('game');
+    const modal = document.getElementById('modal');
+    const lines = [
+      {text: '⏰ ВРЕМЯ ВЫШЛО', type: 'heading', style: 'red'},
+      {text: this.phrase.text, type: 'quote'},
+      {text: '— ' + this.phrase.author, type: 'author'},
+    ];
+    const actions = [
+      {label: '🔄 НОВАЯ ИГРА', action: 'newgame', primary: true},
+      {label: '🏠 ГЛАВНОЕ МЕНЮ', action: 'mainmenu'},
+    ];
+    this.buildModal(modal, lines, actions);
+    this.showModal();
+  },
+  showDefeatByErrors() {
+    this.gameOver = true;
+    this.stopTimer();
+    ysdk_gameplayStop();
+    Storage.remove('game');
+    const modal = document.getElementById('modal');
+    const lines = [
+      {text: '❌ ИГРА ОКОНЧЕНА', type: 'heading', style: 'red'},
+      {text: '3 ошибки — жизни закончились', type: 'body', style: 'dim'},
+      {text: this.phrase.text, type: 'quote'},
+      {text: '— ' + this.phrase.author, type: 'author'},
+    ];
+    const actions = [
+      {label: '🔄 НОВАЯ ИГРА', action: 'newgame', primary: true},
+      {label: '🏠 ГЛАВНОЕ МЕНЮ', action: 'mainmenu'},
+    ];
+    this.buildModal(modal, lines, actions);
+    this.showModal();
+  },
+  showModal() {
+    document.getElementById('modal-overlay').classList.add('show');
+  },
+  hideModal() {
+    document.getElementById('modal-overlay').classList.remove('show');
+  },
+  /* ================================================================
+     CONFIRM DIALOG
+     ================================================================ */
+  showConfirm(message, onYes, onNo) {
+    const modal = document.getElementById('confirm-modal');
+    const lines = [
+      {text: message, type: 'heading', style: 'accent'},
+    ];
+    const actions = [
+      {label: '✅ ДА', action: 'confirm-yes', primary: true},
+      {label: '❌ НЕТ', action: 'confirm-no'},
+    ];
+    this.buildModal(modal, lines, actions);
+    const overlay = document.getElementById('confirm-overlay');
+    overlay.classList.add('show');
+    this._confirmYes = onYes;
+    this._confirmNo = onNo;
+  },
+  hideConfirm() {
+    document.getElementById('confirm-overlay').classList.remove('show');
+  },
+  /* ================================================================
+     THEME TOGGLE
+     ================================================================ */
+  toggleTheme() {
+    const order = ['dark','light','amoled'];
+    const idx = order.indexOf(this.theme);
+    this.theme = order[(idx + 1) % order.length];
+    document.documentElement.setAttribute('data-theme', this.theme);
+    Storage.save('theme', this.theme);
+    this.updateThemeButton();
+  },
+  /* ================================================================
+     NEW UI METHODS
+     ================================================================ */
+  updateThemeButton() {
+    const btn = document.getElementById('theme-btn');
+    const next = {dark:'light',light:'amoled',amoled:'dark'}[this.theme];
+    const colors = {
+      light:{bg:'#8b9ab0',color:'#1a1a2e'},
+      amoled:{bg:'#111111',color:'#ffffff'},
+      dark:{bg:'#1a2d4a',color:'#e8e6e3'}
+    };
+    btn.style.background = colors[next].bg;
+    btn.style.color = colors[next].color;
+  },
+  setMenuMode(isMenu) {
+    const header = document.querySelector('.header');
+    const keyboard = document.getElementById('keyboard');
+    const progressBar = document.getElementById('progress-bar');
+    if (isMenu) {
+      if (header) header.style.display = 'none';
+      if (keyboard) keyboard.style.display = 'none';
+      if (progressBar) progressBar.style.display = 'none';
+    } else {
+      if (header) header.style.display = '';
+      if (keyboard) keyboard.style.display = '';
+      if (progressBar) progressBar.style.display = '';
+    }
+  },
+  showDifficultySelection() {
+    ysdk_gameplayStop();
+    const overlay = document.getElementById('diff-overlay');
+    const optionsEl = document.getElementById('diff-options');
+    optionsEl.innerHTML = '';
+    const diffs = [
+      {value:'easy',   label:'⚡ ЛЕГКО',   desc:'6 подсказок · без таймера'},
+      {value:'medium', label:'🎯 СРЕДНЕ',  desc:'4 подсказки · без таймера'},
+      {value:'hard',   label:'🔥 СЛОЖНО',  desc:'2 подсказки · таймер 10 мин'},
+    ];
+    diffs.forEach(d => {
+      const btn = document.createElement('button');
+      btn.className = 'diff-btn' + (d.value === this.difficulty ? ' selected' : '');
+      const span = document.createElement('span');
+      span.textContent = d.label;
+      const small = document.createElement('small');
+      small.textContent = d.desc;
+      btn.appendChild(span);
+      btn.appendChild(small);
+      btn.addEventListener('click', () => {
+        Sound.play('click');
+        this.difficulty = d.value;
+        Storage.save('diff', d.value);
+        overlay.classList.remove('show');
+        this.newGame();
+      });
+      optionsEl.appendChild(btn);
+    });
+    overlay.classList.add('show');
+  },
+
+  showWelcomeScreen() {
+    this.setMenuMode(true);
+    const modal = document.getElementById('modal');
+    const lines = [
+      {text: 'ДЕШИФРОВЩИК', type: 'heading', style: 'accent'},
+      {text: 'Расшифруй зашифрованную фразу', type: 'body', style: 'dim'},
+    ];
+    const actions = [
+      {label: '▶ НАЧАТЬ ИГРУ', action: 'welcomestart', primary: true},
+      {label: '❓ КАК ИГРАТЬ', action: 'howtoplay'},
+      {label: '⚙ НАСТРОЙКИ', action: 'settings'},
+    ];
+    this.buildModal(modal, lines, actions);
+    this.showModal();
+  },
+
+  showHowToPlay() {
+    const modal = document.getElementById('modal');
+    const lines = [
+      {text: '❓ КАК ИГРАТЬ', type: 'heading', style: 'accent'},
+      {text: 'Каждое число — это буква. Одинаковые числа — одинаковые буквы. Раскрой всю фразу!', type: 'body'},
+      {text: '💡 Подсказки', type: 'body', style: 'accent', spacerBefore: true},
+      {text: 'Первая подсказка раскрывает одну категорию символов. Остальные — одну букву.', type: 'body', style: 'dim'},
+      {text: '❤️ Ошибки', type: 'body', style: 'accent', spacerBefore: true},
+      {text: 'Допусти 3 ошибки — и игра окончена.', type: 'body', style: 'dim'},
+      {text: '⚙️ Сложность', type: 'body', style: 'accent', spacerBefore: true},
+      {text: 'Лёгко: 6 подсказок\nСредне: 4 подсказки\nСложно: 2 подсказки + таймер 10 мин', type: 'body', style: 'dim'},
+    ];
+    const actions = [
+      {label: '▶ НАЧАТЬ ИГРУ', action: 'welcomestart', primary: true, spacerBefore: true},
+    ];
+    this.buildModal(modal, lines, actions, {animated: true, animDelay: 120});
+  },
+
+  showSettings() {
+    const modal = document.getElementById('modal');
+    const soundText = Sound.enabled ? '🔊 ЗВУК ВКЛ' : '🔇 ЗВУК ВЫКЛ';
+    const themeText = {dark:'🌙 Тёмная',light:'☀ Светлая',amoled:'⬛ AMOLED'}[this.theme];
+    const lines = [
+      {text: '⚙ НАСТРОЙКИ', type: 'heading', style: 'accent'},
+      {text: 'Настройки сохраняются и доступны во время игры', type: 'body', style: 'dim'},
+    ];
+    const actions = [
+      {label: soundText, action: 'toggle-sound', spacerBefore: true},
+      {label: '🎨 Тема: ' + themeText, action: 'toggle-theme'},
+      {label: '◀ НАЗАД', action: 'settings-back', primary: true, spacerBefore: true},
+    ];
+    this.buildModal(modal, lines, actions);
+  },
+
+  showWelcomeScreenWithContinue(savedGame) {
+    this.setMenuMode(true);
+    const modal = document.getElementById('modal');
+    const lines = [
+      {text: 'ДЕШИФРОВЩИК', type: 'heading', style: 'accent'},
+      {text: 'Добро пожаловать обратно!', type: 'body', style: 'dim'},
+    ];
+    const actions = [
+      {label: '▶ ПРОДОЛЖИТЬ', action: 'continue', primary: true},
+      {label: '🔄 НОВАЯ ИГРА', action: 'newgame'},
+      {label: '❓ КАК ИГРАТЬ', action: 'howtoplay'},
+      {label: '⚙ НАСТРОЙКИ', action: 'settings'},
+    ];
+    this.buildModal(modal, lines, actions);
+    this.showModal();
+    /* Store saved game for continue */
+    this._savedGame = savedGame;
+  },
+
+  goToMainMenu() {
+    // Show confirm dialog
+    this.showConfirm('ВЫЙТИ В МЕНЮ?', () => {
+      this.hideConfirm();
+      this.hideModal();
+      this.stopTimer();
+      ysdk_gameplayStop();
+      this.isPaused = false;
+      this.gameOver = true;
+      this.cells = [];
+      document.getElementById('game-board').innerHTML = '';
+      document.getElementById('hint-container').innerHTML = '';
+      document.getElementById('category-line').innerHTML = '';
+      document.getElementById('progress-fill').style.width = '0%';
+      document.getElementById('score').textContent = '0';
+      document.getElementById('timer').textContent = '00:00';
+      Storage.remove('game');
+      this.showWelcomeScreen();
+    }, () => {
+      this.hideConfirm();
+    });
+  },
+
+  pauseGame() {
+    if(this.gameOver || this.isPaused || this.cells.length === 0 || Tutorial.active) return;
+    this.isPaused = true;
+    this.stopTimer();
+    ysdk_gameplayStop();
+    const modal = document.getElementById('modal');
+    const lines = [
+      {text: '⏸ ПАУЗА', type: 'heading', style: 'accent'},
+      {text: 'Игра приостановлена', type: 'body', style: 'dim'},
+    ];
+    const actions = [
+      {label: '▶ ПРОДОЛЖИТЬ', action: 'resume', primary: true},
+      {label: '🏠 ГЛАВНОЕ МЕНЮ', action: 'mainmenu'},
+    ];
+    this.buildModal(modal, lines, actions);
+    this.showModal();
+  },
+  resumeGame() {
+    this.isPaused = false;
+    this.hideModal();
+    if(!this.gameOver) { this.startTimer(); ysdk_gameplayStart(); }
+  },
+  endGame() {
+    this.isPaused = false;
+    this.gameOver = true;
+    this.stopTimer();
+    ysdk_gameplayStop();
+    Storage.remove('game');
+    this.hideModal();
+    this.cells = [];
+    document.getElementById('game-board').innerHTML = '';
+    document.getElementById('hint-container').innerHTML = '';
+    document.getElementById('category-line').innerHTML = '';
+    document.getElementById('freq-panel').innerHTML = '';
+    document.getElementById('progress-fill').style.width = '0%';
+    document.getElementById('score').textContent = '0';
+    document.getElementById('timer').textContent = '00:00';
+    this.showWelcomeScreen();
+  },
+  /* ================================================================
+     SAVE / RESTORE GAME
+     ================================================================ */
+  saveGame() {
+    if(this.gameOver) { Storage.remove('game'); return; }
+    Storage.save('game', {
+      phraseIdx: PHRASES.indexOf(this.phrase),
+      cells: this.cells.map(c => ({filled: c.filled, locked: c.locked})),
+      numberMap: this.numberMap,
+      selIdx: this.selIdx,
+      hintsLeft: this.hintsLeft,
+      errorsLeft: this.errorsLeft,
+      checkCount: this.checkCount,
+      seconds: this.seconds,
+      difficulty: this.difficulty,
+      isCategoryRevealed: this.isCategoryRevealed
+    });
+  },
+  restoreGame(saved) {
+    this.setMenuMode(false);
+    const p = PHRASES[saved.phraseIdx];
+    if(!p) { this.showDifficultySelection(); return; }
+    this.phrase = p;
+    this.difficulty = saved.difficulty || 'medium';
+    this.numberMap = saved.numberMap;
+    this.hintsLeft = saved.hintsLeft;
+    this.errorsLeft = saved.errorsLeft !== undefined ? saved.errorsLeft : 3;
+    this.checkCount = saved.checkCount;
+    this.seconds = saved.seconds;
+    this.isCategoryRevealed = saved.isCategoryRevealed || false;
+    this._hintRevealText = this.isCategoryRevealed && p.cat ? p.cat.toUpperCase() : '';
+    this.gameOver = false;
+    this.isPaused = false;
+    document.getElementById('diff-display').textContent = {easy:'Легко',medium:'Средне',hard:'Сложно'}[this.difficulty];
+    /* Rebuild cells */
+    const txt = p.text;
+    this.cells = [];
+    for(let i=0; i<txt.length; i++){
+      const ch = txt[i];
+      const upper = ch.toUpperCase();
+      const isLetter = ALPHA.includes(upper);
+      this.cells.push({
+        char: ch, upper, isLetter,
+        number: isLetter ? this.numberMap[upper] : 0,
+        filled: saved.cells[i] ? saved.cells[i].filled : '',
+        locked: saved.cells[i] ? saved.cells[i].locked : false,
+        idx: i
+      });
+    }
+    this.selIdx = saved.selIdx || -1;
+    this.solvedGroups = new Set();
+    this.cells.forEach(c => {
+      if(c.isLetter) this.checkGroupCompletion(c.number);
+    });
+    this.render();
+    this.startTimer();
+    ysdk_gameplayStart();
+    this.updateScore();
+  },
+  /* ================================================================
+     CONFETTI
+     ================================================================ */
+  startConfetti() {
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    const colors = ['#ff6b6b','#ffd93d','#6bcb77','#4d96ff','#ff6bff','#ff9f43','#42a5f5'];
+    const pieces = [];
+    for(let i=0;i<120;i++){
+      pieces.push({
+        x: Math.random()*canvas.width,
+        y: Math.random()*canvas.height*-1,
+        w: Math.random()*10+5,
+        h: Math.random()*6+3,
+        color: colors[Math.floor(Math.random()*colors.length)],
+        vx: (Math.random()-0.5)*4,
+        vy: Math.random()*4+2,
+        rot: Math.random()*360,
+        vr: (Math.random()-0.5)*10
+      });
+    }
+    let start = null;
+    const duration = 3500;
+    function frame(ts) {
+      if(!start) start = ts;
+      const elapsed = ts - start;
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      pieces.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.05;
+        p.rot += p.vr;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot * Math.PI/180);
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = Math.max(0, 1 - elapsed/duration);
+        ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+        ctx.restore();
+      });
+      if(elapsed < duration) requestAnimationFrame(frame);
+      else ctx.clearRect(0,0,canvas.width,canvas.height);
+    }
+    requestAnimationFrame(frame);
+  }
+};
+/* =====================================================================
+   INITIALIZATION
+   ===================================================================== */
+document.addEventListener('DOMContentLoaded', async () => {
+  await initYandexSDK();
+  await Storage.initCloud();
+  G.init();
+});
+/* Close modal on overlay click or button click */
+document.getElementById('modal-overlay').addEventListener('click', (e) => {
+  const actionEl = e.target.closest('[data-action]');
+  const action = actionEl ? actionEl.dataset.action : null;
+  if(action) Sound.play('click');
+  if(action === 'continue') { G.hideModal(); ysdk_gameplayStart(); G.restoreGame(G._savedGame); }
+  if(action === 'newgame') { Storage.remove('game'); G.hideModal(); ysdk_showInterstitial(() => G.showDifficultySelection()); }
+  if(action === 'nextgame') { Storage.remove('game'); G._skipTutorial=true; G.hideModal(); ysdk_showInterstitial(() => G.newGame()); }
+  if(action === 'resume') { G.resumeGame(); }
+  if(action === 'welcomestart') { G.hideModal(); G.showDifficultySelection(); }
+  if(action === 'howtoplay') { G.showHowToPlay(); }
+  if(action === 'settings') { G.showSettings(); }
+  if(action === 'toggle-sound') { Sound.toggle(); G.showSettings(); }
+  if(action === 'toggle-theme') { G.toggleTheme(); G.showSettings(); }
+  if(action === 'settings-back') {
+    const saved = Storage.load('game', null);
+    if(saved) { G.showWelcomeScreenWithContinue(saved); }
+    else { G.showWelcomeScreen(); }
+  }
+  if(action === 'mainmenu') { G.goToMainMenu(); }
+});
+/* Confirm overlay handler */
+document.getElementById('confirm-overlay').addEventListener('click', (e) => {
+  const actionEl = e.target.closest('[data-action]');
+  const action = actionEl ? actionEl.dataset.action : null;
+  if(action) Sound.play('click');
+  if(action === 'confirm-yes' && G._confirmYes) { G._confirmYes(); }
+  if(action === 'confirm-no' && G._confirmNo) { G._confirmNo(); }
+});
+/* Tutorial handlers */
+document.getElementById('tut-next').addEventListener('click',()=>Tutorial.next());
+document.getElementById('tut-skip').addEventListener('click',()=>Tutorial.skip());
+document.getElementById('tut-overlay').addEventListener('click',(e)=>{if(e.target===e.currentTarget)Tutorial.next();});
+/* Resize / orientation change handler */
+let _resizeTimer;
+function _handleResize(){
+  clearTimeout(_resizeTimer);
+  _resizeTimer=setTimeout(()=>{
+    G.updateBodyPadding();
+    if(G.cells&&G.cells.length>0) G.scheduleResize();
+  },150);
+}
+window.addEventListener('resize',_handleResize);
+window.addEventListener('orientationchange',()=>setTimeout(_handleResize,100));
+</script>
+</body>
+</html>

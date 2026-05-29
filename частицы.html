@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Particles Black Hole</title>
+<style>
+  body { margin:0; overflow:hidden; background:#000; }
+  canvas { display:block; }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/pixi.js@7.x/dist/pixi.min.js"></script>
+</head>
+<body>
+
+<script>
+const app = new PIXI.Application({
+  resizeTo: window,
+  backgroundAlpha: 0
+});
+document.body.appendChild(app.view);
+
+// контейнер частиц
+const container = new PIXI.ParticleContainer(5000, {
+  position: true,
+  alpha: true,
+  tint: true
+});
+app.stage.addChild(container);
+
+// текстура частицы (кружок)
+const g = new PIXI.Graphics();
+g.beginFill(0xffffff);
+g.drawCircle(0, 0, 2);
+g.endFill();
+const texture = app.renderer.generateTexture(g);
+
+// массивы данных
+const COUNT = 5000;
+const PARTICLE_RADIUS = 2;
+const particles = [];
+const scatterTargets = [];
+
+const MICRO_GROUP_SIZE = 10;
+const microAttractors = [];
+
+function updateScatterTargets() {
+  const cols = Math.ceil(Math.sqrt(COUNT * app.screen.width / app.screen.height));
+  const rows = Math.ceil(COUNT / cols);
+  const cellW = app.screen.width / cols;
+  const cellH = app.screen.height / rows;
+
+  scatterTargets.length = 0;
+
+  for (let i = 0; i < COUNT; i++) {
+    const col = i % cols;
+    const row = Math.floor(i / cols);
+
+    const jitterX = (Math.random() - 0.5) * cellW * 0.55;
+    const jitterY = (Math.random() - 0.5) * cellH * 0.55;
+
+    scatterTargets.push({
+      x: col * cellW + cellW * 0.5 + jitterX,
+      y: row * cellH + cellH * 0.5 + jitterY
+    });
+  }
+
+  assignScatterTargetsByCurrentPosition();
+}
+
+function assignScatterTargetsByCurrentPosition() {
+  if (particles.length === 0 || scatterTargets.length === 0) return;
+
+  const orderedParticles = particles.slice().sort((a, b) => {
+    return a.sprite.y - b.sprite.y || a.sprite.x - b.sprite.x;
+  });
+
+  const orderedTargets = scatterTargets.slice().sort((a, b) => {
+    return a.y - b.y || a.x - b.x;
+  });
+
+  for (let i = 0; i < orderedParticles.length; i++) {
+    orderedParticles[i].homeX = orderedTargets[i].x;
+    orderedParticles[i].homeY = orderedTargets[i].y;
+  }
+}
+
+function initMicroAttractors() {
+  const count = Math.ceil(COUNT / MICRO_GROUP_SIZE);
+
+  microAttractors.length = 0;
+
+  for (let i = 0; i < count; i++) {
+    microAttractors.push({
+      x: Math.random() * app.screen.width,
+      y: Math.random() * app.screen.height,
+      vx: (Math.random() - 0.5) * 0.08,
+      vy: (Math.random() - 0.5) * 0.08,
+      gravity: 0.00045 + Math.random() * 0.00035,
+      swirl: 0.0008 + Math.random() * 0.0007,
+      radius: 130 + Math.random() * 120
+    });
+  }
+}
+
+function updateMicroAttractors() {
+  for (let i = 0; i < microAttractors.length; i++) {
+    const a = microAttractors[i];
+
+    a.x += a.vx;
+    a.y += a.vy;
+
+    a.vx += (Math.random() - 0.5) * 0.002;
+    a.vy += (Math.random() - 0.5) * 0.002;
+
+    a.vx *= 0.995;
+    a.vy *= 0.995;
+
+    const maxSpeed = 0.12;
+    const speed = Math.sqrt(a.vx * a.vx + a.vy * a.vy);
+
+    if (speed > maxSpeed) {
+      const k = maxSpeed / speed;
+
+      a.vx *= k;
+      a.vy *= k;
+    }
+
+    if (a.x < 0) {
+      a.x = 0;
+      a.vx *= -1;
+    }
+    if (a.x > app.screen.width) {
+      a.x = app.screen.width;
+      a.vx *= -1;
+    }
+    if (a.y < 0) {
+      a.y = 0;
+      a.vy *= -1;
+    }
+    if (a.y > app.screen.height) {
+      a.y = app.screen.height;
+      a.vy *= -1;
+    }
+  }
+}
+
+for (let i = 0; i < COUNT; i++) {
+  const sprite = new PIXI.Sprite(texture);
+
+  sprite.x = Math.random() * app.screen.width;
+  sprite.y = Math.random() * app.screen.height;
+  sprite.alpha = 0.5 + Math.random() * 0.5;
+  sprite.tint = Math.floor(Math.random() * 0xffffff);
+
+  container.addChild(sprite);
+
+  particles.push({
+    sprite,
+    vx: (Math.random() - 0.5) * 2,
+    vy: (Math.random() - 0.5) * 2,
+    homeX: 0,
+    homeY: 0,
+    idlePower: 0,
+    disturbed: false,
+    microIndex: Math.floor(i / MICRO_GROUP_SIZE)
+  });
+}
+
+updateScatterTargets();
+initMicroAttractors();
+
+window.addEventListener('resize', () => {
+  updateScatterTargets();
+  initMicroAttractors();
+});
+
+// курсор = "чёрная дыра"
+const mouse = {
+  x: -99999,
+  y: -99999,
+  active: false,
+  power: 0
+};
+
+function setMouseFromEvent(e) {
+  const rect = app.view.getBoundingClientRect();
+
+  mouse.x = (e.clientX - rect.left) * (app.screen.width / rect.width);
+  mouse.y = (e.clientY - rect.top) * (app.screen.height / rect.height);
+  mouse.active = true;
+}
+
+function deactivateMouse() {
+  mouse.active = false;
+}
+
+app.view.addEventListener('pointermove', setMouseFromEvent);
+app.view.addEventListener('pointerenter', setMouseFromEvent);
+app.view.addEventListener('pointerleave', deactivateMouse);
+
+window.addEventListener('blur', deactivateMouse);
+
+document.addEventListener('mouseout', e => {
+  if (!e.relatedTarget && !e.toElement) {
+    deactivateMouse();
+  }
+});
+
+// лёгкий слой заблюренных хвостов
+const TRAIL_SCALE = 0.3;
+const TRAIL_FADE = 0.10;
+
+const trailTexture = PIXI.RenderTexture.create({
+  width: Math.ceil(app.screen.width * TRAIL_SCALE),
+  height: Math.ceil(app.screen.height * TRAIL_SCALE),
+  resolution: 1
+});
+
+trailTexture.baseTexture.scaleMode = PIXI.SCALE_MODES.LINEAR;
+
+const trailSprite = new PIXI.Sprite(trailTexture);
+trailSprite.width = app.screen.width;
+trailSprite.height = app.screen.height;
+trailSprite.alpha = 0.9;
+app.stage.addChildAt(trailSprite, 0);
+
+const trailFade = new PIXI.Graphics();
+const trailMatrix = new PIXI.Matrix();
+
+const trailBlur = new PIXI.BlurFilter(2, 1);
+trailBlur.resolution = 0.5;
+trailSprite.filters = [trailBlur];
+
+function updateTrailLayer() {
+  const w = Math.ceil(app.screen.width * TRAIL_SCALE);
+  const h = Math.ceil(app.screen.height * TRAIL_SCALE);
+
+  trailTexture.resize(w, h, true);
+
+  trailSprite.width = app.screen.width;
+  trailSprite.height = app.screen.height;
+
+  trailMatrix.identity();
+  trailMatrix.scale(TRAIL_SCALE, TRAIL_SCALE);
+
+  trailFade.clear();
+  trailFade.beginFill(0x000000, TRAIL_FADE);
+  trailFade.drawRect(0, 0, app.screen.width, app.screen.height);
+  trailFade.endFill();
+
+  app.renderer.render(trailFade, {
+    renderTexture: trailTexture,
+    clear: true,
+    transform: trailMatrix
+  });
+}
+
+updateTrailLayer();
+
+window.addEventListener('resize', () => {
+  updateTrailLayer();
+});
+
+// параметры
+const gravity = 0.05;
+const swirl = 0.1;
+const repelRadius = 130;
+const gravityRadius = 320;
+
+const repelForce = 1.4;
+const hardRepelRadius = 55;
+const hardRepelPush = 0.65;
+
+const minDistance = PARTICLE_RADIUS * 2.5;
+const minDistanceSq = minDistance * minDistance;
+const collisionPush = 0.12;
+const scatterDamping = 0.992;
+const pointerDamping = 0.98;
+const wrapPadding = PARTICLE_RADIUS * 4;
+const cellSize = Math.ceil(minDistance);
+
+const pointerRise = 0.18;
+const pointerFall = 0.015;
+const centerScatterPush = 0.00015;
+
+const idleMaxSpeed = 4.5;
+const idleBaseSpeed = 0.035;
+const idleSpeedByDistance = 0.0025;
+const idleArriveRadius = 260;
+const idleSteer = 0.0045;
+
+const idleWakeDistance = 60;
+const idleSleepDistance = 18;
+const idlePowerRise = 0.004;
+const idlePowerFall = 0.018;
+
+app.ticker.add(() => {
+
+  const targetPointerPower = mouse.active ? 1 : 0;
+  const pointerPowerSpeed = mouse.active ? pointerRise : pointerFall;
+
+  mouse.power += (targetPointerPower - mouse.power) * pointerPowerSpeed;
+
+  const pointerPower = mouse.power;
+
+  updateMicroAttractors();
+
+  const grid = new Map();
+
+  for (let i = 0; i < COUNT; i++) {
+    const p = particles[i];
+
+    let localPointerPower = 0;
+    let localRawScatterPower = 1;
+    let localScatterPower = 1;
+
+    // сила курсора действует только внутри радиуса
+    if (pointerPower > 0.001) {
+      let dx = mouse.x - p.sprite.x;
+      let dy = mouse.y - p.sprite.y;
+
+      let dist = Math.sqrt(dx * dx + dy * dy) + 0.001;
+
+      if (dist < gravityRadius) {
+        let nx = dx / dist;
+        let ny = dy / dist;
+
+        // плавное затухание силы к краю радиуса
+        let radiusPower = 1 - dist / gravityRadius;
+        radiusPower = radiusPower * radiusPower;
+
+        localPointerPower = pointerPower * radiusPower;
+        localRawScatterPower = 1 - localPointerPower;
+        localScatterPower = localRawScatterPower * localRawScatterPower;
+
+        p.disturbed = true;
+
+        // притяжение
+        p.vx += nx * gravity * localPointerPower;
+        p.vy += ny * gravity * localPointerPower;
+
+        // вращение (орбита)
+        p.vx += -ny * swirl * localPointerPower;
+        p.vy += nx * swirl * localPointerPower;
+
+        // жёстко не даём приблизиться к указателю
+        if (dist < repelRadius) {
+          let repelPower = 1 - dist / repelRadius;
+          repelPower = repelPower * repelPower;
+          repelPower *= localPointerPower;
+
+          p.vx -= nx * repelForce * repelPower;
+          p.vy -= ny * repelForce * repelPower;
+
+          // внутренняя "твёрдая" зона вокруг курсора
+          if (dist < hardRepelRadius) {
+            const hardPower = (hardRepelRadius - dist) / hardRepelRadius;
+            const push = hardPower * hardRepelPush;
+
+            p.sprite.x -= nx * push;
+            p.sprite.y -= ny * push;
+
+            p.vx -= nx * push;
+            p.vy -= ny * push;
+          }
+        }
+      }
+    }
+
+    // очень слабая локальная гравитация группы,
+    // чтобы частицы не замирали в идеальной сетке
+    const micro = microAttractors[p.microIndex];
+
+    if (micro) {
+      let mdx = micro.x - p.sprite.x;
+      let mdy = micro.y - p.sprite.y;
+      let mdist = Math.sqrt(mdx * mdx + mdy * mdy) + 0.001;
+
+      if (mdist < micro.radius) {
+        let mnx = mdx / mdist;
+        let mny = mdy / mdist;
+
+        let microPower = 1 - mdist / micro.radius;
+        microPower = microPower * microPower;
+
+        // чем сильнее рядом курсор, тем слабее мини-гравитация
+        microPower *= 1 - localPointerPower;
+
+        p.vx += mnx * micro.gravity * microPower;
+        p.vy += mny * micro.gravity * microPower;
+
+        p.vx += -mny * micro.swirl * microPower;
+        p.vy += mnx * micro.swirl * microPower;
+      }
+    }
+
+    // возврат включается только для потревоженных частиц
+    // или для тех, кто заметно ушёл от своей позиции
+    if (localScatterPower > 0.001) {
+      let dx = p.homeX - p.sprite.x;
+      let dy = p.homeY - p.sprite.y;
+      let dist = Math.sqrt(dx * dx + dy * dy) + 0.001;
+
+      const shouldReturn = p.disturbed || dist > idleWakeDistance;
+
+      if (shouldReturn) {
+        p.idlePower += (1 - p.idlePower) * idlePowerRise;
+      } else {
+        p.idlePower += (0 - p.idlePower) * idlePowerFall;
+      }
+
+      const returnPower = localScatterPower * p.idlePower;
+
+      if (returnPower > 0.001) {
+        let nx = dx / dist;
+        let ny = dy / dist;
+
+        let desiredSpeed = idleBaseSpeed + dist * idleSpeedByDistance;
+        desiredSpeed = Math.min(desiredSpeed, idleMaxSpeed);
+
+        if (dist < idleArriveRadius) {
+          desiredSpeed *= dist / idleArriveRadius;
+        }
+
+        if (dist < idleSleepDistance) {
+          desiredSpeed *= 0.15;
+          p.disturbed = false;
+        }
+
+        const desiredVx = nx * desiredSpeed;
+        const desiredVy = ny * desiredSpeed;
+
+        let steerX = desiredVx - p.vx;
+        let steerY = desiredVy - p.vy;
+        let steerLength = Math.sqrt(steerX * steerX + steerY * steerY) + 0.001;
+
+        const maxSteer = idleSteer * returnPower;
+
+        if (steerLength > maxSteer) {
+          steerX = steerX / steerLength * maxSteer;
+          steerY = steerY / steerLength * maxSteer;
+        }
+
+        p.vx += steerX;
+        p.vy += steerY;
+
+        // почти незаметное расползание от центра,
+        // только для частиц, которые уже возвращаются
+        const cx = app.screen.width * 0.5;
+        const cy = app.screen.height * 0.5;
+        let fromCenterX = p.sprite.x - cx;
+        let fromCenterY = p.sprite.y - cy;
+        let centerDist = Math.sqrt(fromCenterX * fromCenterX + fromCenterY * fromCenterY) + 0.001;
+
+        p.vx += fromCenterX / centerDist * centerScatterPush * returnPower;
+        p.vy += fromCenterY / centerDist * centerScatterPush * returnPower;
+      }
+    }
+
+    // плавный демпфинг между режимом курсора и режимом рассеивания
+    const damping = pointerDamping * localPointerPower + scatterDamping * localRawScatterPower;
+
+    p.vx *= damping;
+    p.vy *= damping;
+
+    // когда курсора нет, скорость ограничивается мягко,
+    // без резкого обрезания текущей траектории
+        if (localScatterPower > 0.001 && p.idlePower > 0.001) {
+      const speed = Math.sqrt(p.vx * p.vx + p.vy * p.vy);
+      const softLimit = idleMaxSpeed + localPointerPower * 8;
+
+      if (speed > softLimit) {
+        const k = 1 - (1 - softLimit / speed) * 0.015 * localScatterPower * p.idlePower;
+
+        p.vx *= k;
+        p.vy *= k;
+      }
+    }
+
+    // движение
+    p.sprite.x += p.vx;
+    p.sprite.y += p.vy;
+
+    // выход за экран → появление с противоположной стороны
+    if (p.sprite.x < -wrapPadding) {
+      p.sprite.x = app.screen.width + wrapPadding;
+    }
+    if (p.sprite.x > app.screen.width + wrapPadding) {
+      p.sprite.x = -wrapPadding;
+    }
+    if (p.sprite.y < -wrapPadding) {
+      p.sprite.y = app.screen.height + wrapPadding;
+    }
+    if (p.sprite.y > app.screen.height + wrapPadding) {
+      p.sprite.y = -wrapPadding;
+    }
+
+    // пространственная сетка для раздвигания частиц
+    const cellX = Math.floor(p.sprite.x / cellSize);
+    const cellY = Math.floor(p.sprite.y / cellSize);
+
+    for (let gy = cellY - 1; gy <= cellY + 1; gy++) {
+      for (let gx = cellX - 1; gx <= cellX + 1; gx++) {
+        const key = `${gx},${gy}`;
+        const list = grid.get(key);
+
+        if (!list) continue;
+
+        for (let j = 0; j < list.length; j++) {
+          const other = particles[list[j]];
+          let dx = p.sprite.x - other.sprite.x;
+          let dy = p.sprite.y - other.sprite.y;
+          let distSq = dx * dx + dy * dy;
+
+          if (distSq === 0) {
+            dx = (Math.random() - 0.5) * 0.01;
+            dy = (Math.random() - 0.5) * 0.01;
+            distSq = dx * dx + dy * dy;
+          }
+
+          if (distSq < minDistanceSq) {
+            const dist = Math.sqrt(distSq);
+            const nx = dx / dist;
+            const ny = dy / dist;
+            const overlap = minDistance - dist;
+            const push = overlap * 0.5;
+
+            // жёстко раздвигаем, чтобы не соприкасались
+            p.sprite.x += nx * push;
+            p.sprite.y += ny * push;
+            other.sprite.x -= nx * push;
+            other.sprite.y -= ny * push;
+
+            p.vx += nx * overlap * collisionPush;
+            p.vy += ny * overlap * collisionPush;
+            other.vx -= nx * overlap * collisionPush;
+            other.vy -= ny * overlap * collisionPush;
+          }
+        }
+      }
+    }
+
+    const ownKey = `${cellX},${cellY}`;
+    if (!grid.has(ownKey)) {
+      grid.set(ownKey, []);
+    }
+    grid.get(ownKey).push(i);
+  }
+
+  // затемняем старый след
+  app.renderer.render(trailFade, {
+    renderTexture: trailTexture,
+    clear: false,
+    transform: trailMatrix
+  });
+
+  // добавляем текущие позиции частиц в слой хвостов
+  app.renderer.render(container, {
+    renderTexture: trailTexture,
+    clear: false,
+    transform: trailMatrix
+  });
+});
+</script>
+
+</body>
+</html>
